@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Push up challenge</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Push up challenge">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" id="touch-icon" href="">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column, top app bar, hero card with progress ring, stat tiles, then 12 month cards. */
+:root{
+  --bg:#000000; --surface:#121212; --surface-2:#1c1a21; --line:#2a2733;
+  --purple:#b388ff; --purple-deep:#7c4dff; --on-purple:#12002b;
+  --text:#f2eef8; --muted:#9a93a8;
+  --font:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --e1:0 1px 2px rgba(0,0,0,.6),0 1px 3px 1px rgba(124,77,255,.10);
+  --e3:0 4px 8px 3px rgba(124,77,255,.22),0 1px 3px rgba(0,0,0,.7);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.4;-webkit-text-size-adjust:100%}
+body{min-height:100%;padding:0 0 calc(32px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+.ripple{position:relative;overflow:hidden}
+.ripple i{position:absolute;border-radius:50%;background:currentColor;opacity:.22;transform:scale(0);animation:rp .55s ease-out forwards;pointer-events:none}
+@keyframes rp{to{transform:scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));
+  display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.bar h1{font-size:22px;font-weight:500;letter-spacing:0}
+.bar small{display:block;font-size:12px;color:var(--muted);letter-spacing:.4px;margin-top:2px}
+.checkin{width:48px;height:48px;border-radius:16px;background:var(--purple);color:var(--on-purple);display:grid;place-items:center;box-shadow:var(--e3);transition:transform .15s,background .2s}
+.checkin:active{transform:scale(.94)}
+.checkin svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.checkin.on{background:var(--surface-2);color:var(--purple);box-shadow:none;border:1px solid var(--purple-deep)}
+.checkin[disabled]{background:var(--surface-2);color:var(--muted);box-shadow:none;cursor:default}
+main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:16px}
+</style>
+<header class="bar">
+  <div><h1>Push up challenge</h1><small id="sub">20 a day · 2027</small></div>
+  <div class="acts">
+    <button class="rank ripple" id="rankBtn" type="button" aria-label="View rank"></button>
+    <button class="checkin ripple" id="checkin" type="button" aria-label="Check in today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+  </div>
+</header>
+<main>
+<style>
+.hero{background:var(--surface);border-radius:28px;padding:24px 20px 20px;box-shadow:var(--e1);display:flex;flex-direction:column;align-items:center;gap:20px}
+.ring{position:relative;width:200px;height:200px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .track{stroke:var(--surface-2)}
+.ring .prog{stroke:var(--purple);transition:stroke-dashoffset .6s cubic-bezier(.2,0,0,1)}
+.ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring b{font-size:56px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.ring span{font-size:13px;color:var(--muted);margin-top:6px;letter-spacing:.4px}
+.today{text-align:center}
+.today h2{font-size:20px;font-weight:500}
+.phase{display:inline-block;font-size:11px;font-weight:500;letter-spacing:1px;color:var(--on-purple);background:var(--purple);border-radius:8px;padding:3px 10px;margin-bottom:8px}
+.phase.w{background:transparent;color:var(--purple);border:1px dashed var(--purple-deep);padding:2px 9px}
+.today p{font-size:14px;color:var(--muted);margin-top:2px}
+.fab{display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 24px;border-radius:16px;background:var(--purple);color:var(--on-purple);font-weight:500;font-size:16px;box-shadow:var(--e3);transition:transform .15s,background .2s}
+.fab:active{transform:scale(.97)}
+.fab.done{background:var(--surface-2);color:var(--purple);box-shadow:none;border:1px solid var(--purple-deep)}
+.fab[disabled]{background:var(--surface-2);color:var(--muted);box-shadow:none;cursor:default}
+.fab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.text-btn{color:var(--purple);font-weight:500;font-size:14px;letter-spacing:.3px;padding:8px 12px;border-radius:20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:var(--surface);border-radius:20px;padding:14px 12px;box-shadow:var(--e1)}
+.stat b{display:block;font-size:26px;font-weight:700;color:var(--purple);font-variant-numeric:tabular-nums;line-height:1.1}
+.stat span{display:block;font-size:12px;color:var(--muted);margin-top:4px;letter-spacing:.3px}
+</style>
+<section class="hero" aria-label="Today">
+  <div class="ring">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <circle class="track" cx="100" cy="100" r="88" fill="none" stroke-width="14"/>
+      <circle class="prog" id="prog" cx="100" cy="100" r="88" fill="none" stroke-width="14" stroke-linecap="round" stroke-dasharray="552.92" stroke-dashoffset="552.92"/>
+    </svg>
+    <div class="mid"><b id="count">0</b><span id="of">of 365 days</span></div>
+  </div>
+  <div class="today"><span class="phase" id="phase"></span><h2 id="todayTitle"></h2><p id="todaySub"></p></div>
+  <button class="fab ripple" id="mark" type="button"></button>
+  <button class="text-btn ripple" id="undo" type="button" hidden>Undo today</button>
+</section>
+<section class="stats" aria-label="Stats">
+  <div class="stat"><b id="sStreak">0</b><span>Current streak</span></div>
+  <div class="stat"><b id="sBest">0</b><span>Best streak</span></div>
+  <div class="stat"><b id="sTotal">0</b><span>Push-ups done</span></div>
+</section>
+<style>
+.months{display:grid;grid-template-columns:1fr;gap:16px}
+@media (min-width:560px){.months{grid-template-columns:1fr 1fr}}
+.month{background:var(--surface);border-radius:20px;padding:16px 14px 14px;box-shadow:var(--e1)}
+.month header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;padding:0 4px}
+.month h3{font-size:16px;font-weight:500}
+.mh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cnt{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chip{font-size:11px;font-weight:500;letter-spacing:.4px;color:var(--on-purple);background:var(--purple);border-radius:8px;padding:2px 8px}
+.chip.w{background:transparent;color:var(--purple);border:1px dashed var(--purple-deep);padding:1px 7px}
+.day.warm{border-style:dashed;border-color:#3a3350}
+.day.warm.done{background:#3b2a66;border:1px solid var(--purple);color:#e6d8ff}
+.day.warm.today{border:2px solid var(--purple)}
+.day.warm.today.done{background:#5a3fa0;color:#fff}
+.day.warm.done.has-log::after,.day.warm.today.done.has-log::after{background:#e6d8ff}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dow{font-size:11px;color:var(--muted);text-align:center;padding-bottom:2px}
+.day{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted);background:transparent;border:1px solid var(--line);min-width:0;padding:0}
+.day.past{color:#6f6980;border-color:#25222d}
+.day.future{opacity:.45;cursor:default}
+.day.done{background:var(--purple-deep);border-color:var(--purple-deep);color:#fff;font-weight:500}
+.day.today{border:2px solid var(--purple);color:var(--text)}
+.day.today.done{background:var(--purple);border-color:var(--purple);color:var(--on-purple)}
+.pad{aspect-ratio:1}
+footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
+.board{display:none!important}
+.board-off{background:var(--surface);border-radius:24px;padding:16px;box-shadow:var(--e1)}
+.bhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bhead h2{font-size:18px;font-weight:500}
+.vs{font-size:14px;color:var(--text);margin:6px 0 4px}
+.people{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+.person{background:var(--surface-2);border-radius:18px;padding:14px;border:1px solid transparent}
+.person.me{border-color:var(--purple-deep)}
+.ptop{display:flex;align-items:center;gap:12px}
+.av{width:40px;height:40px;border-radius:50%;flex:none;object-fit:cover;background:var(--line);display:grid;place-items:center;font-weight:500;color:var(--purple)}
+.pname{flex:1;min-width:0}
+.pname b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pname span{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+.pmini{width:40px;height:40px;flex:none}
+.pstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.pstats div{font-size:12px;color:var(--muted)}
+.pstats b{display:block;font-size:18px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+.heat{display:grid;grid-template-rows:repeat(7,auto);grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;margin-top:12px}
+.heat i{display:block;aspect-ratio:1;border-radius:2px;background:#14121a}
+.heat i.e{background:transparent}
+.heat i.m{background:#2b2736}
+.heat i.d{background:var(--purple-deep)}
+.heat i.w{background:#8a73c9}
+.heat i.t{box-shadow:0 0 0 1px var(--purple)}
+.bnote{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.4}
+@media (hover:hover){
+  .day:not(:disabled):hover{border-color:var(--purple)}
+  .fab:not([disabled]):hover,.checkin:not([disabled]):hover,.add-btn:hover{filter:brightness(1.1)}
+  .text-btn:hover,.icon-btn:hover,.rank:hover{background:rgba(179,136,255,.12)}
+  .goal:hover,.log li:hover{filter:brightness(1.1)}
+}
+.sheet{visibility:hidden;transition:transform .3s cubic-bezier(.2,0,0,1),visibility 0s .3s}
+.sheet.open{visibility:visible;transition:transform .3s cubic-bezier(.2,0,0,1),visibility 0s}
+.snack{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,24px);opacity:0;pointer-events:none;
+  background:#e8def8;color:#1d1b20;border-radius:8px;min-height:48px;padding:0 8px 0 16px;display:flex;align-items:center;gap:8px;font-size:14px;box-shadow:var(--e3);
+  transition:transform .25s cubic-bezier(.2,0,0,1),opacity .2s;max-width:calc(100% - 32px);width:max-content;z-index:10}
+.snack.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.snack button{color:#5b2fd6;font-weight:500;padding:8px 12px;border-radius:16px;letter-spacing:.3px}
+.snack{z-index:40}
+.bar>div:first-child{min-width:0}
+.bar h1,.bar small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acts{display:flex;align-items:center;gap:8px;flex:none;margin-left:12px}
+.rank{width:48px;height:48px;border-radius:16px;display:grid;place-items:center}
+.rank .bdg{width:42px;height:42px}
+.rank.ripple{overflow:visible}
+.bdg{display:block;width:100%;height:100%;overflow:visible}
+.bdg path{fill:var(--f);stroke:var(--s);stroke-width:2.5;stroke-linejoin:round}
+.bdg path.glow{fill:#b388ff;fill-opacity:.35;stroke:#b388ff;stroke-linejoin:round}
+.bdg path.g1{stroke-width:16;stroke-opacity:.12}
+.bdg path.g2{stroke-width:10;stroke-opacity:.22}
+.bdg path.g3{stroke-width:5;stroke-opacity:.4}
+.bdg text{fill:var(--tx);font-family:var(--font);font-weight:700;font-size:22px}
+.r0{--f:#1c1a21;--s:#4a4558;--tx:#9a93a8}
+.r1{--f:#1c1530;--s:#6a42d6;--tx:#b388ff}
+.r2{--f:#251a45;--s:#7c4dff;--tx:#c7a6ff}
+.r3{--f:#3b2a66;--s:#9a6dff;--tx:#e6d8ff}
+.r4{--f:#6a3fe0;--s:#c7a6ff;--tx:#ffffff}
+.r5{--f:#8d5cff;--s:#b894ff;--tx:#ffffff}
+.rhero{display:flex;align-items:center;gap:16px;background:var(--surface-2);border-radius:20px;padding:16px}
+.rbig{width:72px;height:72px;flex:none}
+.rhero b{display:block;font-size:22px;font-weight:500}
+.rhero p{font-size:14px;color:var(--muted);margin-top:2px}
+.pb{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}
+.pb i{display:block;height:100%;background:var(--purple);border-radius:3px}
+.st{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;padding-right:10px}
+.st.ok{color:var(--purple);font-weight:500}
+.mini{width:36px;height:36px;flex:none}
+.log li.cur{border:1px solid var(--purple)}
+.log li.dim{opacity:.55}
+.log li.row{padding-right:6px}
+.day.has-log::after{content:'';position:absolute;bottom:4px;left:50%;margin-left:-2px;width:4px;height:4px;border-radius:50%;background:var(--purple)}
+.day.done.has-log::after{background:#fff}
+.day.today.done.has-log::after{background:var(--on-purple)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:640px;max-height:88%;overflow-y:auto;background:var(--surface);border-radius:28px 28px 0 0;
+  transform:translate(-50%,105%);transition:transform .3s cubic-bezier(.2,0,0,1);z-index:30;box-shadow:0 -4px 24px rgba(124,77,255,.25);
+  padding:8px max(20px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.sheet.open{transform:translate(-50%,0)}
+.grab{width:32px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 12px}
+.sh-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.sh-head h2{font-size:22px;font-weight:500}
+.sh-head p{font-size:13px;color:var(--muted);margin-top:2px}
+.icon-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--muted);flex:none}
+.icon-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.goal{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface-2);border-radius:16px;padding:14px 16px;text-align:left}
+.goal b{display:block;font-weight:500;font-size:16px}
+.goal span.s{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.sw{width:52px;height:32px;border-radius:16px;border:2px solid var(--muted);position:relative;flex:none;transition:background .2s,border-color .2s}
+.sw::after{content:'';position:absolute;top:6px;left:6px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:transform .2s,background .2s,width .2s,height .2s,top .2s,left .2s}
+.goal[aria-checked="true"] .sw{background:var(--purple);border-color:var(--purple)}
+.goal[aria-checked="true"] .sw::after{background:var(--on-purple);transform:translateX(20px);width:24px;height:24px;top:2px;left:2px}
+.sec{font-size:13px;font-weight:500;color:var(--purple);letter-spacing:.5px;margin:22px 0 8px;display:flex;justify-content:space-between}
+.sec span{color:var(--muted);font-weight:400}
+.log{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}
+.log li{display:flex;align-items:center;gap:12px;background:var(--surface-2);border-radius:14px;padding:10px 6px 10px 16px}
+.log .t{flex:1;min-width:0}
+.log .t b{display:block;font-weight:500;overflow-wrap:anywhere}
+.log .t span{display:block;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.empty{font-size:14px;color:var(--muted);padding:4px 2px}
+.add{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.fld{display:block;position:relative}
+.fld input{width:100%;height:56px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:16px;padding:20px 16px 4px}
+.fld input:focus{outline:none;border:2px solid var(--purple);padding:19px 15px 3px}
+.fld label{position:absolute;left:16px;top:6px;font-size:12px;color:var(--muted);pointer-events:none}
+.fld input:focus+label{color:var(--purple)}
+.add-btn{height:48px;border-radius:24px;background:var(--purple);color:var(--on-purple);font-weight:500;letter-spacing:.3px}
+.add-btn:active{transform:scale(.98)}
+</style>
+<section class="board" id="board" aria-label="Friends dashboard">
+  <div class="bhead"><h2>Friends</h2><button class="text-btn ripple" id="shareBtn" type="button" hidden>Invite a friend</button></div>
+  <p class="vs" id="vs"></p>
+  <div class="people" id="people"></div>
+  <p class="bnote" id="boardNote"></p>
+</section>
+<section class="months" id="months" aria-label="2027 calendar"></section>
+<footer id="foot">Saved on this device</footer>
+
+</main>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" aria-hidden="true">
+  <div class="grab"></div>
+  <div class="sh-head">
+    <div><h2 id="shTitle"></h2><p id="shSub"></p></div>
+    <button class="icon-btn ripple" id="shClose" type="button" aria-label="Close journal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <button class="goal ripple" id="shDone" type="button" role="switch" aria-checked="false">
+    <span><b>20 push-ups</b><span class="s" id="shGoalSub">Daily goal</span></span><span class="sw"></span>
+  </button>
+  <div class="sec">OTHER EXERCISES <span id="shCount"></span></div>
+  <ul class="log" id="shLog"></ul>
+  <form class="add" id="shForm" autocomplete="off">
+    <div class="fld"><input id="exName" maxlength="60" required placeholder=" " enterkeyhint="next"><label for="exName">Exercise (e.g. Running)</label></div>
+    <div class="fld"><input id="exDetail" maxlength="80" placeholder=" " enterkeyhint="done"><label for="exDetail">Details (e.g. 5 km, 3 × 10)</label></div>
+    <button class="add-btn ripple" type="submit">Add to journal</button>
+  </form>
+</div>
+<div class="sheet" id="rsheet" role="dialog" aria-modal="true" aria-labelledby="rTitle" aria-hidden="true">
+  <div class="grab"></div>
+  <div class="sh-head">
+    <div><h2 id="rTitle">Your rank</h2><p>Finish every day of a 2-month block to rank up</p></div>
+    <button class="icon-btn ripple" id="rClose" type="button" aria-label="Close rank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="rhero"><div class="rbig" id="rBig"></div><div><b id="rName"></b><p id="rNext"></p></div></div>
+  <div class="sec">2-MONTH BLOCKS <span id="rCount"></span></div>
+  <ul class="log" id="rBlocks"></ul>
+  <div class="sec">RANKS</div>
+  <ul class="log" id="rLadder"></ul>
+</div>
+<div class="snack" id="snack" role="status" aria-live="polite"><span id="snackText"></span><button type="button" id="snackAct">UNDO</button></div>
+
+<script>
+(function(){
+  /* Index 0 is 16 Dec 2026. Indexes 0-15 are the warm-up, 16-380 are the 365 challenge days of 2027. */
+  var DAY=864e5, START=Date.UTC(2026,11,16), WARM=16, CHAL=365, N=WARM+CHAL, PER=20, CIRC=552.92;
+  var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var done=new Set(), logs={}, cells={}, monthEls=[];
+  function cleanLog(a){
+    if(!Array.isArray(a))return [];
+    return a.slice(0,40).filter(function(e){return e&&typeof e.n==='string'&&e.n.trim()}).map(function(e){return {n:e.n.slice(0,60),d:typeof e.d==='string'?e.d.slice(0,80):''}});
+  }
+  var $=function(id){return document.getElementById(id)};
+  var pad=function(n){return n<10?'0'+n:''+n};
+  var plural=function(n,w){return n+' '+w+(n===1?'':'s')};
+
+  function keyOf(i){var d=new Date(START+i*DAY);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}
+  function idxOfKey(k){var p=k.split('-');return Math.round((Date.UTC(+p[0],+p[1]-1,+p[2])-START)/DAY)}
+  function todayIdx(){var n=new Date();return Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-START)/DAY)}
+  function label(i){var d=new Date(START+i*DAY);return d.getUTCDate()+' '+MONTHS[d.getUTCMonth()].slice(0,3)}
+  function longLabel(i){var d=new Date(START+i*DAY);return ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getUTCDay()]+', '+d.getUTCDate()+' '+MONTHS[d.getUTCMonth()]}
+  var RANKS=['E','D','C','B','A','S'];
+  var BLK=['Jan – Feb','Mar – Apr','May – Jun','Jul – Aug','Sep – Oct','Nov – Dec'];
+  function blockInfo(has){
+    has=has||function(i){return done.has(keyOf(i))};
+    var t=todayIdx(),out=[],c=0,open=0;
+    for(var b=0;b<6;b++){
+      var from=Math.round((Date.UTC(2027,2*b,1)-START)/DAY), to=Math.round((Date.UTC(2027,2*b+2,1)-START)/DAY)-1, n=0;
+      for(var i=from;i<=to;i++)if(has(i))n++;
+      var len=to-from+1, full=n===len;
+      if(full)c++;else if(t<=to)open++;
+      out.push({b:b,len:len,n:n,state:full?'done':t>to?'missed':t>=from?'live':'upcoming'});
+    }
+    return {blocks:out,c:c,rank:Math.min(5,c),best:Math.min(5,c+open)};
+  }
+  function badge(r){return '<svg class="bdg r'+r+'" viewBox="0 0 48 48" aria-hidden="true">'+(r===5?'<path class="glow g1" d="M24 3l18 10v22L24 45 6 35V13z"/><path class="glow g2" d="M24 3l18 10v22L24 45 6 35V13z"/><path class="glow g3" d="M24 3l18 10v22L24 45 6 35V13z"/>':'')+'<path d="M24 3l18 10v22L24 45 6 35V13z"/><text x="24" y="31" text-anchor="middle">'+RANKS[r]+'</text></svg>'}
+  function phaseText(i){return i<WARM?'Warm-up day '+(i+1)+' of '+WARM:'Challenge day '+(i-WARM+1)+' of '+CHAL}
+
+  /* ---------- persistence ---------- */
+  var LS='pushups-2027', remote=null, uid=null, synced=false;
+  var KEYRE=/^\d{4}-\d\d-\d\d$/;
+  function loadLocal(){
+    try{
+      var a=JSON.parse(localStorage.getItem(LS)||'[]');
+      var dn=Array.isArray(a)?a:(a&&a.done)||[];
+      dn.forEach(function(k){if(KEYRE.test(k))done.add(k)});
+      if(a&&a.logs)Object.keys(a.logs).forEach(function(k){if(KEYRE.test(k)){var l=cleanLog(a.logs[k]);if(l.length)logs[k]=l}});
+    }catch(e){}
+  }
+  function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({done:Array.from(done),logs:logs}))}catch(e){}}
+  function remoteDoc(k){return remote.doc('data/users/'+uid+'/'+k)}
+  function persist(k){
+    saveLocal();
+    if(!remote)return;
+    pushProgress();
+    try{
+      var on=done.has(k), lg=logs[k]||[];
+      var p=(on||lg.length)?remoteDoc(k).set({done:on,log:lg,at:Date.now()}):remoteDoc(k).delete();
+      if(p&&p.catch)p.catch(function(){});
+    }catch(e){}
+  }
+
+  /* ---------- build calendar once: Dec 2026 (from the 16th) then Jan-Dec 2027 ---------- */
+  function build(){
+    var host=$('months');
+    for(var mi=0;mi<13;mi++){
+      var y=mi===0?2026:2027, m=mi===0?11:mi-1, d0=mi===0?16:1;
+      var dim=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+      var firstIdx=Math.round((Date.UTC(y,m,d0)-START)/DAY);
+      var off=(new Date(Date.UTC(y,m,d0)).getUTCDay()+6)%7;
+      var card=document.createElement('article');card.className='month'+(mi===0?' warm':'');
+      var head=document.createElement('header');
+      var left=document.createElement('div');left.className='mh';
+      var h=document.createElement('h3');h.textContent=MONTHS[m]+(mi===0?' 2026':'');left.appendChild(h);
+      if(mi<2){var chip=document.createElement('span');chip.className='chip'+(mi===0?' w':'');chip.textContent=mi===0?'Warm-up':'Challenge starts 1 Jan';left.appendChild(chip)}
+      var c=document.createElement('span');c.className='cnt';head.appendChild(left);head.appendChild(c);card.appendChild(head);
+      var g=document.createElement('div');g.className='grid';
+      'MTWTFSS'.split('').forEach(function(l){var dd=document.createElement('div');dd.className='dow';dd.textContent=l;g.appendChild(dd)});
+      for(var p=0;p<off;p++){var s=document.createElement('div');s.className='pad';g.appendChild(s)}
+      for(var d=d0;d<=dim;d++){
+        var i=firstIdx+(d-d0);
+        var b=document.createElement('button');b.type='button';b.className='day ripple';b.textContent=d;b.dataset.i=i;
+        cells[i]=b;g.appendChild(b);
+      }
+      card.appendChild(g);host.appendChild(card);
+      monthEls.push({c:c,from:firstIdx,to:firstIdx+(dim-d0)});
+    }
+  }
+
+  /* ---------- render ---------- */
+  var CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var PLUS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  function render(){
+    var t=todayIdx(), wd=0, cd=0, all=0;
+    done.forEach(function(k){var i=idxOfKey(k);if(i>=0&&i<N){all++;if(i<WARM)wd++;else cd++}});
+    for(var i=0;i<N;i++){
+      var el=cells[i], kk=keyOf(i), cls='day ripple'+(i<WARM?' warm':'')+(i<t?' past':i===t?' today':' future')+(done.has(kk)?' done':'')+(logs[kk]&&logs[kk].length?' has-log':'');
+      if(el.className!==cls){el.className=cls}
+      el.disabled=i>t;
+      el.setAttribute('aria-label',longLabel(i)+(done.has(kk)?', done':i<t?', missed':''));
+      el.setAttribute('aria-pressed',done.has(kk)?'true':'false');
+    }
+    monthEls.forEach(function(m){var n=0;for(var i=m.from;i<=m.to;i++)if(done.has(keyOf(i)))n++;m.c.textContent=n+' / '+(m.to-m.from+1)});
+    // streaks run across the warm-up and the challenge
+    var last=Math.min(t,N-1), cur=0, best=0, run=0;
+    for(var j=0;j<=last;j++){if(done.has(keyOf(j))){run++;if(run>best)best=run}else run=0}
+    var s=last;
+    if(s>=0&&s===t&&!done.has(keyOf(s)))s--;
+    while(s>=0&&done.has(keyOf(s))){cur++;s--}
+    $('sStreak').textContent=cur;$('sBest').textContent=best;$('sTotal').textContent=(all*PER).toLocaleString('en-US');
+    var ci=$('checkin'), active=t>=0&&t<N, isD=active&&done.has(keyOf(t));
+    ci.disabled=!active;ci.classList.toggle('on',isD);
+    ci.setAttribute('aria-label',isD?'Checked in today':'Check in today');
+    var rk=blockInfo(), rb=$('rankBtn');
+    if(rb.dataset.r!==''+rk.rank){rb.dataset.r=rk.rank;rb.innerHTML=badge(rk.rank);rb.setAttribute('aria-label','Rank '+RANKS[rk.rank]+', view progress')}
+    if(rankOpen)renderRank(rk);
+    scheduleBoard();
+    if(sheetIdx!==null)renderSheet();
+    // hero
+    var mark=$('mark'), und=$('undo'), ph=$('phase'), inWarm=t<WARM;
+    und.hidden=true;mark.classList.remove('done');mark.disabled=false;
+    var ringVal=inWarm?wd:cd, ringMax=inWarm?WARM:CHAL;
+    $('count').textContent=ringVal;
+    $('of').textContent='of '+ringMax+(inWarm?' warm-up days':' days');
+    $('prog').style.strokeDashoffset=CIRC*(1-ringVal/ringMax);
+    ph.hidden=false;ph.classList.toggle('w',inWarm);
+    if(t<0){
+      var n=-t;
+      ph.textContent='WARM-UP';
+      $('todayTitle').textContent='Warm-up starts 16 December';
+      $('todaySub').textContent=plural(n,'day')+' to go.';
+      mark.innerHTML=PLUS+'<span>Starts in '+plural(n,'day')+'</span>';mark.disabled=true;
+      $('sub').textContent='20 a day · warm-up starts in '+plural(n,'day');
+    }else if(t>=N){
+      ph.textContent='COMPLETE';ph.classList.remove('w');
+      $('todayTitle').textContent=cd===CHAL?'Perfect year':'Challenge complete';
+      $('todaySub').textContent=cd+' of '+CHAL+' days · '+(all*PER).toLocaleString('en-US')+' push-ups in total';
+      mark.innerHTML=CHECK+'<span>2027 finished</span>';mark.disabled=true;
+      $('sub').textContent='20 a day · challenge complete';
+    }else{
+      var isDone=done.has(keyOf(t));
+      ph.textContent=inWarm?'WARM-UP':'CHALLENGE';
+      $('todayTitle').textContent=longLabel(t);
+      $('todaySub').textContent=inWarm?phaseText(t)+' · challenge starts in '+plural(WARM-t,'day'):phaseText(t)+' · '+(N-1-t)+' to go';
+      $('sub').textContent='20 a day · '+phaseText(t).toLowerCase();
+      if(isDone){mark.classList.add('done');mark.innerHTML=CHECK+'<span>20 push-ups done</span>';und.hidden=false}
+      else mark.innerHTML=PLUS+'<span>Mark 20 push-ups done</span>';
+    }
+  }
+
+  /* ---------- actions ---------- */
+  var snackTimer=null, snackFn=null;
+  function snack(text,fn){
+    $('snackText').textContent=text;snackFn=fn;$('snackAct').style.display=fn?'':'none';
+    $('snack').classList.add('show');clearTimeout(snackTimer);snackTimer=setTimeout(function(){$('snack').classList.remove('show')},4000);
+  }
+  function setDay(i,on,quiet){
+    var k=keyOf(i), before=blockInfo().rank;
+    if(on)done.add(k);else done.delete(k);
+    persist(k);render();
+    var after=blockInfo().rank, undoFn=function(){setDay(i,!on,true);$('snack').classList.remove('show')};
+    if(after>before)snack('Rank up! You are now '+RANKS[after]+' rank',undoFn);
+    else if(!quiet)snack((on?'Marked ':'Cleared ')+label(i),undoFn);
+  }
+  $('mark').addEventListener('click',function(){var t=todayIdx();if(t<0||t>=N)return;var k=keyOf(t);if(!done.has(k))setDay(t,true)});
+  $('undo').addEventListener('click',function(){var t=todayIdx();if(t>=0&&t<N)setDay(t,false)});
+  $('checkin').addEventListener('click',function(){
+    var t=todayIdx();if(t<0||t>=N)return;
+    if(done.has(keyOf(t)))snack('Today is already checked in');else setDay(t,true);
+  });
+
+  /* ---------- journal sheet ---------- */
+  var sheetIdx=null, rankOpen=false;
+  function renderRank(rk){
+    var r=rk.rank;
+    $('rBig').innerHTML=badge(r);
+    $('rName').textContent=RANKS[r]+' rank';
+    var nx;
+    if(r===5)nx='Top rank reached.';
+    else{
+      var need=5-rk.c;
+      nx=plural(need,'perfect block')+' to '+RANKS[5]+' rank. Next up: '+RANKS[r+1]+' rank.';
+      if(rk.best<5)nx+=' Best possible in 2027: '+RANKS[rk.best]+' rank.';
+    }
+    $('rNext').textContent=nx;
+    $('rCount').textContent=rk.c+' of 6 complete';
+    var ul=$('rBlocks');ul.textContent='';
+    rk.blocks.forEach(function(b){
+      var li=document.createElement('li');li.className='row'+(b.state==='upcoming'?' dim':'');
+      var t=document.createElement('div');t.className='t';
+      var h=document.createElement('b');h.textContent=BLK[b.b]+' 2027';t.appendChild(h);
+      var pb=document.createElement('div');pb.className='pb';var f=document.createElement('i');f.style.width=Math.round(100*b.n/b.len)+'%';pb.appendChild(f);t.appendChild(pb);
+      var st=document.createElement('div');st.className='st'+(b.state==='done'?' ok':'');
+      st.textContent=b.state==='done'?'Complete':b.state==='missed'?'Missed · '+b.n+'/'+b.len:b.n+' / '+b.len;
+      li.appendChild(t);li.appendChild(st);ul.appendChild(li);
+    });
+    var lad=$('rLadder');lad.textContent='';
+    for(var q=0;q<6;q++){
+      var li2=document.createElement('li');li2.className='row'+(q===r?' cur':q>r?' dim':'');
+      var m=document.createElement('div');m.className='mini';m.innerHTML=badge(q);
+      var t2=document.createElement('div');t2.className='t';
+      var b2=document.createElement('b');b2.textContent=RANKS[q]+' rank';t2.appendChild(b2);
+      var sp=document.createElement('span');sp.textContent=q===0?'Starting rank':plural(q,'perfect block');t2.appendChild(sp);
+      var st2=document.createElement('div');st2.className='st'+(q<=r?' ok':'');st2.textContent=q===r?'Current':q<r?'Earned':'Locked';
+      li2.appendChild(m);li2.appendChild(t2);li2.appendChild(st2);lad.appendChild(li2);
+    }
+  }
+  function openRank(){
+    rankOpen=true;renderRank(blockInfo());
+    $('rsheet').classList.add('open');$('rsheet').setAttribute('aria-hidden','false');$('scrim').classList.add('open');$('rsheet').scrollTop=0;
+  }
+  function renderSheet(){
+    var i=sheetIdx,k=keyOf(i),on=done.has(k),list=logs[k]||[];
+    $('shTitle').textContent=longLabel(i);
+    $('shSub').textContent=phaseText(i);
+    $('shDone').setAttribute('aria-checked',on?'true':'false');
+    $('shGoalSub').textContent=on?'Done':'Not done yet';
+    $('shCount').textContent=list.length?plural(list.length,'entry').replace('entrys','entries'):'';
+    var ul=$('shLog');ul.textContent='';
+    if(!list.length){var li=document.createElement('li');li.className='empty';li.style.background='none';li.style.padding='4px 2px';li.textContent='Nothing logged yet. Add runs, lifts, stretching or anything else you did.';ul.appendChild(li)}
+    list.forEach(function(e,n){
+      var li=document.createElement('li'),t=document.createElement('div'),b=document.createElement('b'),x=document.createElement('button');
+      t.className='t';b.textContent=e.n;t.appendChild(b);
+      if(e.d){var s=document.createElement('span');s.textContent=e.d;t.appendChild(s)}
+      x.type='button';x.className='icon-btn ripple';x.setAttribute('aria-label','Remove '+e.n);x.dataset.n=n;
+      x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      li.appendChild(t);li.appendChild(x);ul.appendChild(li);
+    });
+  }
+  function openSheet(i){
+    sheetIdx=i;renderSheet();
+    $('sheet').classList.add('open');$('sheet').setAttribute('aria-hidden','false');$('scrim').classList.add('open');
+    $('sheet').scrollTop=0;
+  }
+  function closeSheet(){
+    sheetIdx=null;rankOpen=false;
+    $('rsheet').classList.remove('open');$('rsheet').setAttribute('aria-hidden','true');
+    $('sheet').classList.remove('open');$('sheet').setAttribute('aria-hidden','true');$('scrim').classList.remove('open');
+    if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  }
+  $('months').addEventListener('click',function(e){
+    var b=e.target.closest('.day');if(!b||b.disabled)return;
+    var i=+b.dataset.i;if(i>todayIdx())return;
+    openSheet(i);
+  });
+  $('shClose').addEventListener('click',closeSheet);
+  $('rClose').addEventListener('click',closeSheet);
+  $('rankBtn').addEventListener('click',openRank);
+  $('scrim').addEventListener('click',closeSheet);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(sheetIdx!==null||rankOpen))closeSheet()});
+  $('shDone').addEventListener('click',function(){var i=sheetIdx;if(i===null)return;setDay(i,!done.has(keyOf(i)),true)});
+  $('shLog').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-n]');if(!b||sheetIdx===null)return;
+    var k=keyOf(sheetIdx),l=(logs[k]||[]).slice();l.splice(+b.dataset.n,1);
+    if(l.length)logs[k]=l;else delete logs[k];
+    persist(k);render();
+  });
+  $('shForm').addEventListener('submit',function(e){
+    e.preventDefault();if(sheetIdx===null)return;
+    var n=$('exName').value.trim(),d=$('exDetail').value.trim();if(!n)return;
+    var k=keyOf(sheetIdx),l=(logs[k]||[]).slice();
+    if(l.length>=40){snack('Journal is full for this day');return}
+    l.push({n:n.slice(0,60),d:d.slice(0,80)});logs[k]=l;
+    $('exName').value='';$('exDetail').value='';
+    persist(k);render();$('exName').focus();
+  });
+  $('snackAct').addEventListener('click',function(){if(snackFn)snackFn()});
+  document.addEventListener('pointerdown',function(e){
+    var b=e.target.closest('.ripple');if(!b||b.disabled)return;
+    var r=b.getBoundingClientRect(),s=Math.max(r.width,r.height)*2,i=document.createElement('i');
+    i.style.cssText='width:'+s+'px;height:'+s+'px;left:'+(e.clientX-r.left-s/2)+'px;top:'+(e.clientY-r.top-s/2)+'px';
+    b.appendChild(i);setTimeout(function(){i.remove()},600);
+  });
+
+  /* ---------- app icon (black, purple dumbbell) and install manifest ---------- */
+  function drawIcon(size){
+    var cv=document.createElement('canvas');cv.width=cv.height=size;var x=cv.getContext('2d');
+    x.scale(size/180,size/180);
+    x.fillStyle='#000';x.fillRect(0,0,180,180);
+    function rr(px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath();x.fill()}
+    x.translate(90,90);x.rotate(-Math.PI/6);x.fillStyle='#b388ff';
+    rr(-52,-5,104,10,5);
+    [-1,1].forEach(function(sd){
+      var m=function(px,w){return sd<0?px:-px-w};
+      rr(m(-38,16),-33,16,66,6);
+      rr(m(-54,13),-22,13,44,5);
+      rr(m(-66,10),-9,10,18,4);
+    });
+    return cv.toDataURL('image/png');
+  }
+  try{
+    var i180=drawIcon(180);
+    $('touch-icon').href=i180;
+    var fav=document.createElement('link');fav.rel='icon';fav.type='image/png';fav.href=i180;document.head.appendChild(fav);
+    var mf={name:'Push up challenge',short_name:'Push ups',description:'20 push-ups a day for 2027',start_url:location.href.split('#')[0],scope:location.href.split('#')[0].replace(/[^\/]*$/,''),display:'standalone',background_color:'#000000',theme_color:'#000000',
+      icons:[{src:drawIcon(192),sizes:'192x192',type:'image/png',purpose:'any'},{src:drawIcon(512),sizes:'512x512',type:'image/png',purpose:'any'}]};
+    var ml=document.createElement('link');ml.rel='manifest';ml.href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}));document.head.appendChild(ml);
+  }catch(e){}
+
+  /* ---------- offline support ---------- */
+  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+
+  /* ---------- share (shown only where the host offers it) ---------- */
+  (async function(){
+    try{
+      if(!window.claude||!window.claude.use)return;
+      var ui=await window.claude.use('ui');if(!ui||!ui.share)return;
+      var latest=null,btn=$('shareBtn');
+      var sh=await ui.share({at:btn,change:function(st){latest=st;btn.hidden=!st}});
+      btn.addEventListener('click',function(){sh.set({open:!(latest&&latest.open)})});
+    }catch(e){}
+  })();
+
+  /* ---------- friends dashboard ---------- */
+  var peers={}, canShare=true, userNs=null, boardTimer=null, boardTok=0, lastPushed='', pushTimer=null;
+  var BITS=new RegExp('^[01]{'+N+'}$');
+  function myBits(){var a=[];for(var i=0;i<N;i++)a.push(done.has(keyOf(i))?'1':'0');return a.join('')}
+  function analyze(has){
+    var t=todayIdx(),wd=0,cd=0,run=0,best=0,cur=0,last=Math.min(t,N-1);
+    for(var i=0;i<N;i++)if(has(i)){if(i<WARM)wd++;else cd++}
+    for(var j=0;j<=last;j++){if(has(j)){run++;if(run>best)best=run}else run=0}
+    var s=last;if(s>=0&&s===t&&!has(s))s--;
+    while(s>=0&&has(s)){cur++;s--}
+    return {wd:wd,cd:cd,all:wd+cd,cur:cur,best:best,rank:blockInfo(has).rank,elapsed:Math.max(0,Math.min(N,t+1))};
+  }
+  function heatEl(has,t){
+    var h=document.createElement('div');h.className='heat';h.setAttribute('aria-hidden','true');
+    for(var p=0;p<2;p++){var e0=document.createElement('i');e0.className='e';h.appendChild(e0)}
+    for(var i=0;i<N;i++){var e=document.createElement('i');var c=has(i)?(i<WARM?'w':'d'):(i<t?'m':'f');if(i===t)c+=' t';e.className=c;h.appendChild(e)}
+    return h;
+  }
+  function pushProgress(){
+    if(!remote||!uid||!canShare)return;
+    clearTimeout(pushTimer);
+    pushTimer=setTimeout(function(){
+      var b=myBits();if(b===lastPushed)return;lastPushed=b;
+      try{
+        var p=remote.doc('progress/'+uid).set({days:b,upd:Date.now()});
+        if(p&&p.catch)p.catch(function(){canShare=false;lastPushed='';scheduleBoard()});
+      }catch(e){canShare=false;scheduleBoard()}
+    },800);
+  }
+  function scheduleBoard(){clearTimeout(boardTimer);boardTimer=setTimeout(renderBoard,80)}
+  async function renderBoard(){
+    var tok=++boardTok, t=todayIdx();
+    var rows=[{id:uid||'me',me:true,has:function(i){return done.has(keyOf(i))}}];
+    Object.keys(peers).forEach(function(id){
+      if(id===uid)return;
+      var b=peers[id];rows.push({id:id,me:false,has:function(i){return b.charAt(i)==='1'}});
+    });
+    var ps={},me=null;
+    try{if(userNs){me=await userNs.me();ps=await userNs.profiles(rows.filter(function(r){return !r.me}).map(function(r){return r.id}))}}catch(e){}
+    if(tok!==boardTok)return;
+    rows.forEach(function(r){r.a=analyze(r.has);var p=r.me?me:ps[r.id];r.name=r.me?'You':((p&&p.name)||'Friend');r.avatar=p&&p.avatarUrl||''});
+    rows.sort(function(x,y){return y.a.all-x.a.all||y.a.cur-x.a.cur||(x.me?-1:1)});
+    var box=$('people');box.textContent='';
+    rows.forEach(function(r){
+      var card=document.createElement('article');card.className='person'+(r.me?' me':'');
+      var top=document.createElement('div');top.className='ptop';
+      var av;
+      if(r.avatar){av=document.createElement('img');av.src=r.avatar;av.alt=''}else{av=document.createElement('div');av.textContent=r.name.charAt(0).toUpperCase()}
+      av.className='av';top.appendChild(av);
+      var nm=document.createElement('div');nm.className='pname';
+      var b=document.createElement('b');b.textContent=r.name;nm.appendChild(b);
+      var sp=document.createElement('span');sp.textContent=r.a.all+' of '+r.a.elapsed+' days done';nm.appendChild(sp);
+      top.appendChild(nm);
+      var mini=document.createElement('div');mini.className='pmini';mini.innerHTML=badge(r.a.rank);mini.setAttribute('aria-label','Rank '+RANKS[r.a.rank]);top.appendChild(mini);
+      card.appendChild(top);
+      var pb=document.createElement('div');pb.className='pb';pb.style.marginTop='12px';
+      var f=document.createElement('i');f.style.width=(r.a.elapsed?Math.round(100*r.a.all/r.a.elapsed):0)+'%';pb.appendChild(f);card.appendChild(pb);
+      var st=document.createElement('div');st.className='pstats';
+      [[r.a.cur,'Streak'],[r.a.best,'Best streak'],[(r.a.all*PER).toLocaleString('en-US'),'Push-ups']].forEach(function(x){
+        var d=document.createElement('div'),bb=document.createElement('b');bb.textContent=x[0];d.appendChild(bb);d.appendChild(document.createTextNode(x[1]));st.appendChild(d);
+      });
+      card.appendChild(st);card.appendChild(heatEl(r.has,t));
+      box.appendChild(card);
+    });
+    var vs=$('vs');
+    if(rows.length===2){
+      var mine=rows.filter(function(r){return r.me})[0],other=rows.filter(function(r){return !r.me})[0],d=mine.a.all-other.a.all;
+      vs.textContent=d>0?'You are '+plural(d,'day')+' ahead of '+other.name+'.':d<0?other.name+' is '+plural(-d,'day')+' ahead of you.':'You and '+other.name+' are level.';
+    }else if(rows.length>2){
+      vs.textContent=rows[0].me?'You lead the group.':rows[0].name+' leads the group.';
+    }else vs.textContent=remote?'Invite a friend to see each other\u2019s progress here.':'Friends appear here when the app is opened signed in to Claude.';
+    $('boardNote').textContent=!remote?'':canShare?'Friends see your days done, streaks and rank. Journal entries stay private.':'Your progress is not shared because you have view-only access. Ask the owner for edit access.';
+  }
+
+  /* ---------- start ---------- */
+  build();loadLocal();render();
+  var lastT=todayIdx();
+  function tick(){var t=todayIdx();if(t!==lastT){lastT=t;render()}}
+  setInterval(tick,60000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
+
+  /* ---------- account sync (optional) ---------- */
+  (async function(){
+    try{
+      if(!window.claude||!window.claude.use)return;
+      var db=await window.claude.use('db'), user=await window.claude.use('user');
+      if(!db||!user)return;
+      uid=await user.id();if(!uid)return;
+      remote=db;userNs=user;
+      try{db.collection('progress').onSnapshot(function(snap){
+        var np={};
+        snap.docs.forEach(function(d){var v=d.data()||{};if(typeof v.days==='string'&&BITS.test(v.days))np[d.id]=v.days});
+        peers=np;scheduleBoard();
+      })}catch(e){}
+      db.collection('data/users/'+uid).onSnapshot(function(snap){
+        var ids=new Set(), rl={};
+        snap.docs.forEach(function(d){
+          if(!KEYRE.test(d.id))return;
+          var v=d.data()||{};
+          if(v.done)ids.add(d.id);
+          var l=cleanLog(v.log);if(l.length)rl[d.id]=l;
+        });
+        var cached=snap.metadata&&snap.metadata.fromCache;
+        if(!synced&&cached)return;
+        if(!synced){
+          synced=true;
+          var up={};
+          done.forEach(function(k){if(!ids.has(k)){ids.add(k);up[k]=1}});
+          Object.keys(logs).forEach(function(k){if(!rl[k]){rl[k]=logs[k];up[k]=1}});
+          done=ids;logs=rl;
+          Object.keys(up).forEach(persist);
+          $('foot').textContent='Saved to your Claude account';
+        }
+        done=ids;logs=rl;saveLocal();render();pushProgress();
+      });
+    }catch(e){}
+  })();
+})();
+</script>
+</body>
+</html>

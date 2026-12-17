@@ -1,2 +1,19 @@
-# Push-up-challenge
-2027 push up challenge 
+# Push up challenge
+
+A minimal black-and-purple tracker for doing 20 push-ups every day: a warm-up from 16 December 2026, then the full 2027 challenge.
+
+- One-tap check-in, year calendar, streaks and totals
+- Day journal for other exercises
+- Ranks E to S: finish every day of a two-month block (Jan-Feb, Mar-Apr, and so on) to rank up
+- Works offline and installs to the Home Screen on iPhone and Android
+
+Progress is saved on the device you use, in the browser's local storage. It does not sync between devices.
+
+## Install
+
+- iPhone: open the page in Safari, tap Share, then Add to Home Screen.
+- Android: open the page in Chrome, then Install app or Add to Home Screen.
+
+## Run locally
+
+Open `index.html` in a browser, or serve the folder with any static file server.
