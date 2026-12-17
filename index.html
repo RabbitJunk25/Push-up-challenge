@@ -128,7 +128,6 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
   <div><h1>Challenge 27</h1><small id="sub">20 a day · 2027</small></div>
   <div class="acts">
     <button class="rank ripple" id="rankBtn" type="button" aria-label="View rank"></button>
-    <button class="checkin ripple" id="checkin" type="button" aria-label="Check in today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
   </div>
 </header>
 <nav class="tabs" role="tablist" aria-label="Pages"><button type="button" role="tab" id="tab0" aria-selected="true">Today</button><button type="button" role="tab" id="tab2" aria-selected="false">Overview</button><button type="button" role="tab" id="tab1" aria-selected="false">Calendar</button><button type="button" role="tab" id="tab3" aria-selected="false">Journal</button></nav>
@@ -525,9 +524,6 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     if(s>=0&&s===t&&!done.has(keyOf(s)))s--;
     while(s>=0&&done.has(keyOf(s))){cur++;s--}
     $('sStreak').textContent=cur;$('sBest').textContent=best;$('sTotal').textContent=(all*PER).toLocaleString('en-US');
-    var ci=$('checkin'), active=t>=0&&t<N, isD=active&&done.has(keyOf(t));
-    ci.disabled=!active;ci.classList.toggle('on',isD);
-    ci.setAttribute('aria-label',isD?'Checked in today':'Check in today');
     var rk=blockInfo(), rb=$('rankBtn');
     if(rb.dataset.r!==''+rk.rank){rb.dataset.r=rk.rank;rb.innerHTML=badge(rk.rank);rb.setAttribute('aria-label','Rank '+RANKS[rk.rank]+', view progress')}
     if(rankOpen)renderRank(rk);
@@ -584,10 +580,6 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
   }
   $('mark').addEventListener('click',function(){var t=todayIdx();if(t<0||t>=N)return;var k=keyOf(t);if(!done.has(k))setDay(t,true)});
   $('undo').addEventListener('click',function(){var t=todayIdx();if(t>=0&&t<N)setDay(t,false)});
-  $('checkin').addEventListener('click',function(){
-    var t=todayIdx();if(t<0||t>=N)return;
-    if(done.has(keyOf(t)))snack('Today is already checked in');else setDay(t,true);
-  });
 
   /* ---------- journal sheet ---------- */
   var sheetIdx=null, rankOpen=false;
