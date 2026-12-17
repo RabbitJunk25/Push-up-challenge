@@ -742,6 +742,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     var rows=[{id:uid||'me',me:true,name:G.name,has:function(i){return done.has(keyOf(i))}}];
     Object.keys(peers).forEach(function(id){
       if(id===uid)return;
+      if((peers[id].name||'').trim().toLowerCase()===G.name.trim().toLowerCase())return; /* same name = your other device or an old install */
       var b=peers[id].days;rows.push({id:id,me:false,name:peers[id].name,has:function(i){return b.charAt(i)==='1'}});
     });
     var full=rows.length>=2;
