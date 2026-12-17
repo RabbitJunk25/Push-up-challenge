@@ -194,6 +194,9 @@ html[data-theme="light"] .r3{--f:var(--warm-bg);--s:var(--purple-deep);--tx:var(
 .addfab:active{transform:scale(.94)}
 .addfab svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
 </style>
+<style>
+.cur .ctitle{font-size:18px;font-weight:500;padding:16px 18px 0}
+</style>
 <header class="bar">
   <div><h1>Challenge 27</h1><small id="sub">20 a day · 2027</small></div>
   <div class="acts">
@@ -539,6 +542,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     var firstIdx=Math.round((Date.UTC(y,m,d0)-START)/DAY), off=(new Date(Date.UTC(y,m,d0)).getUTCDay()+6)%7;
     var host=$('curMonth'); host.textContent='';
     var card=document.createElement('article');card.className='month cur'+(y===2026?' warm':'');
+    var ttl=document.createElement('div');ttl.className='ctitle';ttl.textContent='Month overview';card.appendChild(ttl);
     var head=document.createElement('div');head.className='mhead';
     var left=document.createElement('div');left.className='mh';
     var h=document.createElement('h3');h.textContent=MONTHS[m]+(y===2026?' 2026':' 2027');left.appendChild(h);
@@ -894,7 +898,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     $('joinForm').hidden=inGroup;$('inviteBtn').hidden=!inGroup;$('leaveBtn').hidden=!inGroup;$('vs').hidden=false;$('boardNote').hidden=false;
     var box=$('people');box.textContent='';
     var vs=$('vs');
-    if(!inGroup){vs.textContent='Track progress with friends. Join with a group code, or start a group and invite them.';ovRender([],'Join a group on the Today page to compare stats here.');return}
+    if(!inGroup){vs.textContent='Track progress with friends. Join with a group code, or start a group and invite them.';ovRender([],'Join a group in Settings to compare stats here.');return}
     var t=todayIdx();
     var rows=[{id:uid||'me',me:true,name:G.name,has:function(i){return done.has(keyOf(i))}}];
     Object.keys(peers).forEach(function(id){
