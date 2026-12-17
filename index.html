@@ -639,7 +639,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     clearTimeout(pushTimer);
     pushTimer=setTimeout(function(){
       var b=myBits();if(b===lastPushed)return;lastPushed=b;
-      firebase.database().ref(pathOf()+'/'+uid).set({name:G.name,days:b,upd:Date.now()}).catch(function(e){lastPushed='';note('Could not sync: '+errText(e))});
+      firebase.database().ref(pathOf()+'/'+uid).set({name:G.name,days:b,upd:Date.now()}).catch(function(e){lastPushed='';note(e&&e.code==='PERMISSION_DENIED'?'Could not sync. This group may already have 2 people, or the Firebase rules are not published.':'Could not sync: '+errText(e))});
     },800);
   }
   function note(t){$('boardNote').textContent=t}
@@ -683,6 +683,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
       if(id===uid)return;
       var b=peers[id].days;rows.push({id:id,me:false,name:peers[id].name,has:function(i){return b.charAt(i)==='1'}});
     });
+    $('inviteBtn').hidden=rows.length>=2;
     rows.forEach(function(r){r.a=analyze(r.has)});
     rows.sort(function(x,y){return y.a.all-x.a.all||y.a.cur-x.a.cur||(x.me?-1:1)});
     rows.forEach(function(r){
@@ -709,7 +710,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
       vs.textContent=d>0?'You are '+plural(d,'day')+' ahead of '+other.name+'.':d<0?other.name+' is '+plural(-d,'day')+' ahead of you.':'You and '+other.name+' are level.';
     }else if(rows.length>2){
       vs.textContent=rows[0].me?'You lead the group.':rows[0].name+' leads the group.';
-    }else vs.textContent='Group code: '+G.code+'. Tap Invite to share it with a friend.';
+    }else vs.textContent='Group code: '+G.code+'. Tap Invite to share it with your friend.';
     if(!$('boardNote').textContent)note('Friends see your name, days done, streaks and rank. Journal entries stay private.');
   }
   $('joinForm').addEventListener('submit',function(e){e.preventDefault();join($('jName').value,$('jCode').value)});
