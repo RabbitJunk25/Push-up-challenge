@@ -96,6 +96,15 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 .ld{width:10px;height:10px;border-radius:50%;background:var(--purple);display:inline-block}
 .ld.lw{background:#8a73c9}.ld.lm{background:#2a2633}.ld.lt{background:#2a2633;box-shadow:0 0 0 1.5px var(--purple)}
 </style>
+<style>
+.cprog{background:var(--surface);border-radius:20px;padding:16px 18px 14px;box-shadow:var(--e1)}
+.cp-top{display:flex;justify-content:space-between;align-items:baseline}
+.cp-top b{font-weight:500;font-size:16px}
+.cp-top span{font-size:22px;font-weight:700;color:var(--purple);font-variant-numeric:tabular-nums}
+.cp-bar{height:12px;border-radius:6px;background:var(--surface-2);margin-top:12px;overflow:hidden}
+.cp-bar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--purple-deep),var(--purple));transition:width .6s cubic-bezier(.2,0,0,1)}
+.cprog p{font-size:13px;color:var(--muted);margin-top:8px}
+</style>
 <header class="bar">
   <div><h1>Challenge 27</h1><small id="sub">20 a day · 2027</small></div>
   <div class="acts">
@@ -307,7 +316,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
 </section>
 <footer id="foot">Saved on this device</footer>
 </main></div>
-<div class="page" id="pg2"><main><section class="curm" id="curMonth" aria-label="This month"></section><section class="board" id="ovBoard" aria-label="Friends stats" hidden><div class="bhead"><h2>Friends</h2></div><div class="people" id="ovPeople"></div><p class="ovnote" id="ovNote"></p></section></main></div>
+<div class="page" id="pg2"><main><section class="curm" id="curMonth" aria-label="This month"></section><section class="cprog" aria-label="Challenge progress"><div class="cp-top"><b>Challenge progress</b><span id="cpPct">0%</span></div><div class="cp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="cpBar"><i id="cpFill"></i></div><p id="cpSub"></p></section><section class="board" id="ovBoard" aria-label="Friends stats" hidden><div class="bhead"><h2>Friends</h2></div><div class="people" id="ovPeople"></div><p class="ovnote" id="ovNote"></p></section></main></div>
 <div class="page" id="pg1"><main><div class="legend" aria-hidden="true"><span><i class="ld"></i>Done</span><span><i class="ld lw"></i>Warm-up</span><span><i class="ld lm"></i>Missed</span><span><i class="ld lt"></i>Today</span></div><section class="months" id="months" aria-label="Year view"></section></main></div>
 </div>
 <div class="scrim" id="scrim"></div>
@@ -484,6 +493,9 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     und.hidden=true;mark.classList.remove('done');mark.disabled=false;
     var ringVal=inWarm?wd:cd, ringMax=inWarm?WARM:CHAL;
     $('count').textContent=ringVal;
+    var pct=100*cd/CHAL, pt=(pct===0||pct===100)?pct+'%':(Math.round(pct*10)/10)+'%';
+    $('cpPct').textContent=pt;$('cpFill').style.width=pct+'%';$('cpBar').setAttribute('aria-valuenow',Math.round(pct));
+    $('cpSub').textContent=cd+' of '+CHAL+' days complete'+(t<WARM?' \u00b7 starts 1 January':'');
     $('of').textContent='of '+ringMax+(inWarm?' warm-up days':' days');
     $('prog').style.strokeDashoffset=CIRC*(1-ringVal/ringMax);
     ph.hidden=false;ph.classList.toggle('w',inWarm);
