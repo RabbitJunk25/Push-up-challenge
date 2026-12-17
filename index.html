@@ -483,11 +483,13 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     var last=Math.max(-1,Math.min(todayIdx(),N-1)),total=0,days=0;
     for(var k in logs){if(logs[k]&&logs[k].length){total+=logs[k].length;days++}}
     $('exTot').textContent=days?total+(total===1?' entry':' entries')+' \u00b7 '+plural(days,'day'):'';
-    if(last<0){var e=document.createElement('p');e.className='exempty';e.textContent='Days will appear here from 16 December.';box.appendChild(e);$('exMore').hidden=true;return}
-    var shown=0,count=last+1;
+    var shown=0,count=days;
+    if(!days){var e=document.createElement('p');e.className='exempty';e.textContent='Nothing logged yet. Tap a day in the calendar to note other exercises.';box.appendChild(e);$('exMore').hidden=true;return}
     for(var i=last;i>=0;i--){
+      var key=keyOf(i),list=logs[key]||[];
+      if(!list.length)continue;
       if(!exAll&&shown>=EXN)break;shown++;
-      var key=keyOf(i),list=logs[key]||[],dt=new Date(START+i*DAY),row=document.createElement('button');row.type='button';row.className='exrow ripple'+(list.length?'':' none');row.dataset.i=i;
+      var dt=new Date(START+i*DAY),row=document.createElement('button');row.type='button';row.className='exrow ripple'+(list.length?'':' none');row.dataset.i=i;
       var d=document.createElement('div');d.className='exd';
       var bb=document.createElement('b');bb.textContent=dt.getUTCDate();var m=document.createElement('span');m.textContent=MONTHS[dt.getUTCMonth()].slice(0,3);d.appendChild(bb);d.appendChild(m);
       var c=document.createElement('div');c.className='exe';
