@@ -639,10 +639,11 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     clearTimeout(pushTimer);
     pushTimer=setTimeout(function(){
       var b=myBits();if(b===lastPushed)return;lastPushed=b;
-      firebase.database().ref(pathOf()+'/'+uid).set({name:G.name,days:b,upd:Date.now()}).catch(function(){lastPushed='';note('Could not sync. Check your connection.')});
+      firebase.database().ref(pathOf()+'/'+uid).set({name:G.name,days:b,upd:Date.now()}).catch(function(e){lastPushed='';note('Could not sync: '+errText(e))});
     },800);
   }
   function note(t){$('boardNote').textContent=t}
+  function errText(e){return (e&&(e.code||e.message))||String(e)}
   function startSync(){
     return fbInit().then(function(){
       if(ref)ref.off();
@@ -652,7 +653,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
         var v=snap.val()||{},np={};
         Object.keys(v).forEach(function(id){var q=v[id];if(q&&typeof q.days==='string'&&BITS.test(q.days))np[id]={days:q.days,name:String(q.name||'Friend').slice(0,24)}});
         peers=np;scheduleBoard();
-      },function(){note('No access to this group. Check the code.')});
+      },function(e){note('No access to this group: '+errText(e))});
       pushProgress();scheduleBoard();
     });
   }
@@ -664,7 +665,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     if(!name)return;
     if(!CODE.test(code)){note('Group codes are 6 to 20 letters or numbers.');return}
     G={name:name,code:code};saveG();note('Connecting...');
-    startSync().then(function(){note('')}).catch(function(){joined=false;note('Could not connect. Check your connection and Firebase setup.');scheduleBoard()});
+    startSync().then(function(){note('')}).catch(function(e){joined=false;note('Could not connect: '+errText(e));scheduleBoard()});
     scheduleBoard();
   }
   async function renderBoard(){
@@ -728,7 +729,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
   (function(){
     var m=/[?&]g=([a-z0-9]{6,20})/i.exec(location.search);
     if(m&&!G.code){$('jCode').value=m[1].toLowerCase()}
-    if(CFG&&G.code&&G.name)startSync().catch(function(){joined=false;note('Could not connect to sync.')});
+    if(CFG&&G.code&&G.name)startSync().catch(function(e){joined=false;note('Could not connect: '+errText(e));scheduleBoard()});
   })();
 
   /* ---------- swipe pages ---------- */
