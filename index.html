@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Push up challenge</title>
+<title>Challenge 27</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Push up challenge">
+<meta name="apple-mobile-web-app-title" content="Challenge 27">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" id="touch-icon" href="">
@@ -63,7 +63,7 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 .page{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overscroll-behavior-y:contain;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
 </style>
 <header class="bar">
-  <div><h1>Push up challenge</h1><small id="sub">20 a day · 2027</small></div>
+  <div><h1>Challenge 27</h1><small id="sub">20 a day · 2027</small></div>
   <div class="acts">
     <button class="rank ripple" id="rankBtn" type="button" aria-label="View rank"></button>
     <button class="checkin ripple" id="checkin" type="button" aria-label="Check in today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
@@ -594,7 +594,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     var i180=drawIcon(180);
     $('touch-icon').href=i180;
     var fav=document.createElement('link');fav.rel='icon';fav.type='image/png';fav.href=i180;document.head.appendChild(fav);
-    var mf={name:'Push up challenge',short_name:'Push ups',description:'20 push-ups a day for 2027',start_url:location.href.split('#')[0],scope:location.href.split('#')[0].replace(/[^\/]*$/,''),display:'standalone',background_color:'#000000',theme_color:'#000000',
+    var mf={name:'Challenge 27',short_name:'Challenge 27',description:'20 push-ups a day for 2027',start_url:location.href.split('#')[0],scope:location.href.split('#')[0].replace(/[^\/]*$/,''),display:'standalone',background_color:'#000000',theme_color:'#000000',
       icons:[{src:drawIcon(192),sizes:'192x192',type:'image/png',purpose:'any'},{src:drawIcon(512),sizes:'512x512',type:'image/png',purpose:'any'}]};
     var ml=document.createElement('link');ml.rel='manifest';ml.href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}));document.head.appendChild(ml);
   }catch(e){}
@@ -717,7 +717,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
   $('newBtn').addEventListener('click',function(){var n=$('jName').value.trim();if(!n){$('jName').focus();return}join(n,randCode())});
   $('inviteBtn').addEventListener('click',function(){
     var link=inviteLink(),msg='Join my push-up challenge group';
-    if(navigator.share){navigator.share({title:'Push up challenge',text:msg,url:link}).catch(function(){})}
+    if(navigator.share){navigator.share({title:'Challenge 27',text:msg,url:link}).catch(function(){})}
     else if(navigator.clipboard){navigator.clipboard.writeText(link).then(function(){snack('Invite link copied')},function(){note(link)})}
     else note(link);
   });

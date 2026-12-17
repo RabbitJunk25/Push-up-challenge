@@ -1,4 +1,4 @@
-# Push up challenge
+# Challenge 27
 
 A minimal black-and-purple tracker for doing 20 push-ups every day: a warm-up from 16 December 2026, then the full 2027 challenge.
 
@@ -24,4 +24,4 @@ Optional. Follow `SETUP-SYNC.md` to add a free Firebase project, then friends ca
 
 ## Android app
 
-Every push to `main` builds an installable APK with GitHub Actions (free). Download `Push-up-challenge.apk` from the Releases page, open it on an Android phone and allow "install unknown apps" for your browser or Files app when asked.
+Every push to `main` builds an installable APK with GitHub Actions (free). Download `Push-up-challenge.apk` (installs as "Challenge 27") from the Releases page, open it on an Android phone and allow "install unknown apps" for your browser or Files app when asked.
