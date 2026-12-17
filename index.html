@@ -691,7 +691,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
       var top=document.createElement('div');top.className='ptop';
       var av=document.createElement('div');av.className='av';av.textContent=r.name.charAt(0).toUpperCase();top.appendChild(av);
       var nm=document.createElement('div');nm.className='pname';
-      var b=document.createElement('b');b.textContent=r.me?r.name+' (you)':r.name;nm.appendChild(b);
+      var b=document.createElement('b');b.textContent=r.name;nm.appendChild(b);
       var sp=document.createElement('span');sp.textContent=r.a.all+' of '+r.a.elapsed+' days done';nm.appendChild(sp);
       top.appendChild(nm);
       var mini=document.createElement('div');mini.className='pmini';mini.innerHTML=badge(r.a.rank);mini.setAttribute('aria-label','Rank '+RANKS[r.a.rank]);top.appendChild(mini);
