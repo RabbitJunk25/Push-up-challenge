@@ -673,7 +673,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     if(!CFG){board.hidden=true;return}
     board.hidden=false;
     var inGroup=!!G.code&&G.name;
-    $('joinForm').hidden=inGroup;$('inviteBtn').hidden=!inGroup;$('leaveBtn').hidden=!inGroup;
+    $('joinForm').hidden=inGroup;$('inviteBtn').hidden=!inGroup;$('leaveBtn').hidden=!inGroup;$('vs').hidden=false;$('boardNote').hidden=false;
     var box=$('people');box.textContent='';
     var vs=$('vs');
     if(!inGroup){vs.textContent='Track progress with friends. Join with a group code, or start a group and invite them.';return}
@@ -683,7 +683,8 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
       if(id===uid)return;
       var b=peers[id].days;rows.push({id:id,me:false,name:peers[id].name,has:function(i){return b.charAt(i)==='1'}});
     });
-    $('inviteBtn').hidden=rows.length>=2;
+    var full=rows.length>=2;
+    $('inviteBtn').hidden=full;$('leaveBtn').hidden=full;$('vs').hidden=full;$('boardNote').hidden=full;
     rows.forEach(function(r){r.a=analyze(r.has)});
     rows.sort(function(x,y){return y.a.all-x.a.all||y.a.cur-x.a.cur||(x.me?-1:1)});
     rows.forEach(function(r){
