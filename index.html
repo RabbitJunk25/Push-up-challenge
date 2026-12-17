@@ -176,7 +176,19 @@ html[data-theme="light"] .r3{--f:#d1b8ff;--s:#6a3fe0;--tx:#3b1a8a}
 </header>
 <div class="spage" id="spage" role="dialog" aria-modal="true" aria-label="Settings" aria-hidden="true">
   <div class="sbar"><button class="sback ripple" id="sBack" type="button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Settings</h2></div>
-  <div class="sbody" id="sBody"></div>
+  <div class="sbody" id="sBody"><div id="sCards" style="display:contents"></div>
+<section class="board" id="board" aria-label="Friends dashboard" hidden>
+  <div class="bhead"><h2>Friends</h2><span><button class="text-btn ripple" id="inviteBtn" type="button" hidden>Invite</button><button class="text-btn ripple" id="leaveBtn" type="button" hidden>Leave</button></span></div>
+  <p class="vs" id="vs"></p>
+  <form class="bform" id="joinForm" autocomplete="off" hidden>
+    <div class="fld"><input id="jName" maxlength="24" required placeholder=" "><label for="jName">Your name</label></div>
+    <div class="fld"><input id="jCode" maxlength="20" placeholder=" " autocapitalize="none" spellcheck="false"><label for="jCode">Group code (from a friend)</label></div>
+    <div class="brow"><button class="add-btn ripple" type="submit" id="joinBtn">Join group</button><button class="add-btn alt ripple" type="button" id="newBtn">Start a new group</button></div>
+  </form>
+  <div class="people" id="people"></div>
+  <p class="bnote" id="boardNote"></p>
+</section>
+</div>
 </div>
 <nav class="tabs" role="tablist" aria-label="Pages"><button type="button" role="tab" id="tab0" aria-selected="true">Today</button><button type="button" role="tab" id="tab2" aria-selected="false">Overview</button><button type="button" role="tab" id="tab1" aria-selected="false">Calendar</button><button type="button" role="tab" id="tab3" aria-selected="false">Journal</button></nav>
 <div class="pager" id="pager"><div class="page" id="pg0"><main>
@@ -369,17 +381,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
 .add-btn{height:48px;border-radius:24px;background:var(--purple);color:var(--on-purple);font-weight:500;letter-spacing:.3px}
 .add-btn:active{transform:scale(.98)}
 </style>
-<section class="board" id="board" aria-label="Friends dashboard" hidden>
-  <div class="bhead"><h2>Friends</h2><span><button class="text-btn ripple" id="inviteBtn" type="button" hidden>Invite</button><button class="text-btn ripple" id="leaveBtn" type="button" hidden>Leave</button></span></div>
-  <p class="vs" id="vs"></p>
-  <form class="bform" id="joinForm" autocomplete="off" hidden>
-    <div class="fld"><input id="jName" maxlength="24" required placeholder=" "><label for="jName">Your name</label></div>
-    <div class="fld"><input id="jCode" maxlength="20" placeholder=" " autocapitalize="none" spellcheck="false"><label for="jCode">Group code (from a friend)</label></div>
-    <div class="brow"><button class="add-btn ripple" type="submit" id="joinBtn">Join group</button><button class="add-btn alt ripple" type="button" id="newBtn">Start a new group</button></div>
-  </form>
-  <div class="people" id="people"></div>
-  <p class="bnote" id="boardNote"></p>
-</section>
+
 <footer id="foot">Saved on this device</footer>
 </main></div>
 <div class="page" id="pg2"><main><section class="curm" id="curMonth" aria-label="This month"></section><section class="cprog" aria-label="Challenge progress"><div class="cp-top"><b>Challenge progress</b><span id="cpPct">0%</span></div><div class="cp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="cpBar"><i id="cpFill"></i></div><p id="cpSub"></p></section><section class="board" id="ovBoard" aria-label="Friends stats" hidden><div class="bhead"><h2>Friends</h2></div><div class="people" id="ovPeople"></div><p class="ovnote" id="ovNote"></p></section></main></div>
@@ -932,7 +934,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
 
   /* ---------- settings page ---------- */
   (function(){
-    var sp=$('spage'),body=$('sBody'),isOpen=false;
+    var sp=$('spage'),body=$('sCards'),isOpen=false;
     function card(title,rows){
       var c=document.createElement('section');c.className='scard';var h=document.createElement('h3');h.textContent=title;c.appendChild(h);
       rows.forEach(function(r){var d=document.createElement('div');d.className='srow';var a=document.createElement('div');a.textContent=r[0];var b=document.createElement('span');b.textContent=r[1];d.appendChild(a);d.appendChild(b);c.appendChild(d)});
@@ -951,11 +953,6 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
         var mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=on?'#ffffff':'#000000';
         try{localStorage.setItem('pushups-theme',on?'light':'dark')}catch(e){}});
       tr.appendChild(tl);tr.appendChild(sw);ap.appendChild(tr);body.appendChild(ap);
-      var sync;
-      if(typeof CFG!=='undefined'){
-        sync=!CFG?[['Friends sync','Not set up']]:(G.code&&G.name?[['Name',G.name],['Group code',G.code],['Status',joined?'Connected':'Connecting\u2026']]:[['Friends sync','Not in a group']]);
-      }else sync=[['Friends sync','Linked to your Claude account']];
-      body.appendChild(card('Friends',sync));
     }
     function open(){fill();sp.classList.add('open');sp.setAttribute('aria-hidden','false');isOpen=true;try{history.pushState({s:1},'')}catch(e){}$('sBack').focus()}
     function close(fromPop){if(!isOpen)return;sp.classList.remove('open');sp.setAttribute('aria-hidden','true');isOpen=false;if(!fromPop){try{if(history.state&&history.state.s)history.back()}catch(e){}}$('gearBtn').focus()}
@@ -963,6 +960,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     $('sBack').addEventListener('click',function(){close(false)});
     window.addEventListener('popstate',function(){if(isOpen)close(true)});
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&isOpen)close(false)});
+    if(/[?&]g=[a-z0-9]{6,20}/i.test(location.search)&&typeof G!=='undefined'&&!G.code)open(); /* invite link: show the join form */
   })();
 
   /* ---------- start ---------- */
