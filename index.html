@@ -32,7 +32,7 @@ html[data-theme="light"]{
   --text:#1d1b20; --muted:#6b647a;
   --e1:0 1px 2px rgba(60,40,110,.12),0 1px 3px 1px rgba(124,77,255,.08);
   --e3:0 4px 8px 3px rgba(124,77,255,.18),0 1px 3px rgba(60,40,110,.2);
-  --tabbg:#ffffff; --dot:#e4dcf2; --dot-base:#ece6f5; --dot-future:#f0ebf8; --dot-warm:#a58dff;
+  --bar:#ffffff; --tabbg:#ffffff; --dot:#e4dcf2; --dot-base:#ece6f5; --dot-future:#f0ebf8; --dot-warm:#a58dff;
   --warm-line:#c9bce6; --warm-bg:#e2d6ff; --warm-on:#3b1a8a; --past-text:#8a83a0; --past-border:#e3dcef; --heat0:#ece6f5; --heatm:#d9d0ea;
   color-scheme:light;
 }
@@ -46,11 +46,11 @@ button:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
 @keyframes rp{to{transform:scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script>try{if(localStorage.getItem('pushups-theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<script>try{if(localStorage.getItem('pushups-theme')==='light'){document.documentElement.setAttribute('data-theme','light');var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#ffffff'}}catch(e){}</script>
 </head>
 <body>
 <style>
-.bar{position:sticky;top:0;z-index:5;background:var(--bar);color:#f2eef8;
+.bar{position:sticky;top:0;z-index:5;background:var(--bar);color:var(--text);
   padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));
   display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
 .bar h1{font-size:22px;font-weight:500;letter-spacing:0}
@@ -155,14 +155,7 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 .srow span{color:var(--muted);text-align:right;overflow-wrap:anywhere}
 </style>
 <style>
-/* light theme: header stays dark so the iOS status bar text stays readable */
-html[data-theme="light"] .bar small{color:#9a93a8}
-html[data-theme="light"] .bar .r0{--f:#1c1a21;--s:#4a4558;--tx:#9a93a8}
-html[data-theme="light"] .bar .r1{--f:#1c1530;--s:#6a42d6;--tx:#b388ff}
-html[data-theme="light"] .bar .r2{--f:#251a45;--s:#7c4dff;--tx:#c7a6ff}
-html[data-theme="light"] .bar .r3{--f:#3b2a66;--s:#9a6dff;--tx:#e6d8ff}
-html[data-theme="light"] .bar .gear{color:#9a93a8}
-html[data-theme="light"] .bar .gear:hover{color:#b388ff}
+/* light theme extras */
 html[data-theme="light"] .r0{--f:#ece6f5;--s:#b9b2c6;--tx:#6b647a}
 html[data-theme="light"] .r1{--f:#efe5ff;--s:#9a6dff;--tx:#6a42d6}
 html[data-theme="light"] .r2{--f:#e2d2ff;--s:#7c4dff;--tx:#5a2fd6}
@@ -955,6 +948,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
       var isL=document.documentElement.getAttribute('data-theme')==='light';sw.setAttribute('aria-checked',isL?'true':'false');
       sw.addEventListener('click',function(){var on=sw.getAttribute('aria-checked')!=='true';sw.setAttribute('aria-checked',on?'true':'false');
         if(on)document.documentElement.setAttribute('data-theme','light');else document.documentElement.removeAttribute('data-theme');
+        var mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=on?'#ffffff':'#000000';
         try{localStorage.setItem('pushups-theme',on?'light':'dark')}catch(e){}});
       tr.appendChild(tl);tr.appendChild(sw);ap.appendChild(tr);body.appendChild(ap);
       var sync;
