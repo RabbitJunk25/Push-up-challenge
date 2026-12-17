@@ -603,7 +603,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
   if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 
   /* ---------- friends dashboard (Firebase, optional) ---------- */
-  var CFG=window.PUSHUP_FIREBASE, SK='pushups-sync', G={name:'',code:''}, uid=null, peers={}, fbReady=null, ref=null, joined=false;
+  var CFG=window.PUSHUP_FIREBASE||(typeof firebaseConfig!=='undefined'?firebaseConfig:null), SK='pushups-sync', G={name:'',code:''}, uid=null, peers={}, fbReady=null, ref=null, joined=false;
   var boardTimer=null, pushTimer=null, lastPushed='';
   var BITS=new RegExp('^[01]{'+N+'}$'), CODE=/^[a-z0-9]{6,20}$/;
   try{var sv=JSON.parse(localStorage.getItem(SK)||'null');if(sv&&CODE.test(sv.code||''))G={name:String(sv.name||'').slice(0,24),code:sv.code}}catch(e){}

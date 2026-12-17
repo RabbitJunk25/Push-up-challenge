@@ -1,4 +1,4 @@
-const firebaseConfig = {
+window.PUSHUP_FIREBASE = {
   apiKey: "AIzaSyAsUTR7fjzBGMudj0UbV7OBnZHFmjQ5tqk",
   authDomain: "push-up-challenge-c0a01.firebaseapp.com",
   databaseURL: "https://push-up-challenge-c0a01-default-rtdb.firebaseio.com",
