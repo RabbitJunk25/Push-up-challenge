@@ -186,6 +186,14 @@ html[data-theme="light"] .r3{--f:var(--warm-bg);--s:var(--purple-deep);--tx:var(
 .srow.tg{align-items:center}
 .srow.tg small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 </style>
+<style>
+#pg3{padding-bottom:0;display:flex;flex-direction:column}
+#pg3 main{flex:1 0 auto;width:100%;padding-bottom:110px}
+.addwrap{position:sticky;bottom:0;height:0;pointer-events:none;display:flex;justify-content:flex-end;overflow:visible}
+.addfab{pointer-events:auto;position:absolute;right:max(20px,env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:20px;background:var(--purple);color:var(--on-purple);display:grid;place-items:center;box-shadow:var(--e3);transition:transform .15s}
+.addfab:active{transform:scale(.94)}
+.addfab svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+</style>
 <header class="bar">
   <div><h1>Challenge 27</h1><small id="sub">20 a day · 2027</small></div>
   <div class="acts">
@@ -408,7 +416,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
 </main></div>
 <div class="page" id="pg2"><main><section class="curm" id="curMonth" aria-label="This month"></section><section class="board" id="ovBoard" aria-label="Friends stats" hidden><div class="bhead"><h2>Friends</h2></div><div class="people" id="ovPeople"></div><p class="ovnote" id="ovNote"></p></section></main></div>
 <div class="page" id="pg1"><main><div class="legend" aria-hidden="true"><span><i class="ld"></i>Done</span><span><i class="ld lw"></i>Warm-up</span><span><i class="ld lm"></i>Missed</span><span><i class="ld lt"></i>Today</span></div><section class="months" id="months" aria-label="Year view"></section></main></div>
-<div class="page" id="pg3"><main><section class="exc" id="exCard" aria-label="Other exercises"><div class="cp-top"><b>Other exercises</b><span id="exTot"></span></div><div id="exList" class="exlist"></div><button type="button" class="text-btn ripple exmore" id="exMore" hidden></button></section></main></div>
+<div class="page" id="pg3"><main><section class="exc" id="exCard" aria-label="Other exercises"><div class="cp-top"><b>Other exercises</b><span id="exTot"></span></div><div id="exList" class="exlist"></div><button type="button" class="text-btn ripple exmore" id="exMore" hidden></button></section></main><div class="addwrap"><button type="button" class="addfab ripple" id="addEx" aria-label="Add an exercise for today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
 </div>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" aria-hidden="true">
@@ -556,7 +564,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     for(var k in logs){if(logs[k]&&logs[k].length){total+=logs[k].length;days++}}
     $('exTot').textContent=days?total+(total===1?' entry':' entries')+' \u00b7 '+plural(days,'day'):'';
     var shown=0,count=days;
-    if(!days){var e=document.createElement('p');e.className='exempty';e.textContent='Nothing logged yet. Tap a day in the calendar to note other exercises.';box.appendChild(e);$('exMore').hidden=true;return}
+    if(!days){var e=document.createElement('p');e.className='exempty';e.textContent='Nothing logged yet. Tap + to note other exercises you did today.';box.appendChild(e);$('exMore').hidden=true;return}
     for(var i=last;i>=0;i--){
       var key=keyOf(i),list=logs[key]||[];
       if(!list.length)continue;
@@ -732,6 +740,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     var i=+b.dataset.i;if(i>todayIdx())return;
     openSheet(i);
   });
+  $('addEx').addEventListener('click',function(){openSheet(Math.max(0,Math.min(N-1,todayIdx())));setTimeout(function(){var f=$('exName');if(f)f.focus()},350)});
   $('exMore').addEventListener('click',function(){exAll=!exAll;renderEx()});
   $('exList').addEventListener('click',function(e){var b=e.target.closest('.exrow');if(b)openSheet(+b.dataset.i)});
   $('shClose').addEventListener('click',closeSheet);
