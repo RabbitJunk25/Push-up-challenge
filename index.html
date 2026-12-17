@@ -417,7 +417,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
         var b=document.createElement('button');b.type='button';b.className='day ripple';b.textContent=d;b.dataset.i=i;
         cells[i]=b;g.appendChild(b);
       }
-      card.appendChild(g);host.appendChild(card);
+      card.appendChild(g);if(mi>0)host.appendChild(card); /* Dec 2026 stays out of the year view; its cells still feed the Overview and stats */
       monthEls.push({c:c,from:firstIdx,to:firstIdx+(dim-d0)});
     }
   }
