@@ -48,7 +48,7 @@ button:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
 @keyframes rp{to{transform:scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script>try{var ac=localStorage.getItem('pushups-accent');if(ac&&/^(blue|green|red|orange)$/.test(ac))document.documentElement.setAttribute('data-accent',ac)}catch(e){}
+<script>try{var ac=localStorage.getItem('pushups-accent');if(ac&&/^(blue|turquoise|green|red|orange)$/.test(ac))document.documentElement.setAttribute('data-accent',ac)}catch(e){}
 try{if(localStorage.getItem('pushups-theme')==='light'){document.documentElement.setAttribute('data-theme','light');var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#ffffff'}}catch(e){}</script>
 </head>
 <body>
@@ -171,7 +171,10 @@ html[data-theme="light"][data-accent="red"]{--purple:#e5262f;--purple-deep:#c416
 html[data-accent="orange"]{--warm-today:#c45a00;--r4f:#e65100;--r4s:#ffcc99;--r5f:#ff9100;--r5s:#ffd199;--glow:#ffa733;--snack-bg:#fbe9d9;--snack-accent:#d84a00}
 html[data-accent="orange"]:not([data-theme="light"]){--purple:#ff9100;--purple-deep:#ff6d00;--on-purple:#2b1200;--accent-rgb:255,145,0;--deep-rgb:255,109,0;--warm-bg:#6b3300;--warm-line:#7a4300;--warm-on:#ffe6cc;--dot-warm:#f0a040}
 html[data-theme="light"][data-accent="orange"]{--purple:#ee5a00;--purple-deep:#d84a00;--on-purple:#ffffff;--accent-rgb:238,90,0;--deep-rgb:216,74,0;--warm-bg:#ffe3cc;--warm-line:#f5c49c;--warm-on:#7a2f00;--dot-warm:#f5a060}
-.swatches{display:flex;gap:14px;margin-top:2px}
+html[data-accent="turquoise"]{--warm-today:#0e8f83;--r4f:#00a896;--r4s:#99f2e8;--r5f:#00e5cc;--r5s:#8ff5e9;--glow:#2ef0d8;--snack-bg:#d9f3f0;--snack-accent:#007f72}
+html[data-accent="turquoise"]:not([data-theme="light"]){--purple:#00e5cc;--purple-deep:#00bfa5;--on-purple:#002b27;--accent-rgb:0,229,204;--deep-rgb:0,191,165;--warm-bg:#0a5550;--warm-line:#146a63;--warm-on:#ccfff8;--dot-warm:#35d4c0}
+html[data-theme="light"][data-accent="turquoise"]{--purple:#009e8e;--purple-deep:#007f72;--on-purple:#ffffff;--accent-rgb:0,158,142;--deep-rgb:0,127,114;--warm-bg:#c9f3ee;--warm-line:#94dcd3;--warm-on:#064a43;--dot-warm:#4cd1c1}
+.swatches{display:flex;flex-wrap:wrap;gap:12px;margin-top:2px}
 .swt{width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
 .swt svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
 .swt[aria-checked="true"]{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--text)}
@@ -995,7 +998,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
       var cl=document.createElement('div');cl.innerHTML='Theme colour<small style="display:block;color:var(--muted);font-size:13px;margin-top:2px">Pick the accent colour</small>';
       var sg=document.createElement('div');sg.className='swatches';sg.setAttribute('role','radiogroup');sg.setAttribute('aria-label','Theme colour');
       var curA=document.documentElement.getAttribute('data-accent')||'purple';
-      [['purple','Purple','#7a3cff'],['blue','Blue','#1565ff'],['green','Green','#00c853'],['red','Red','#e5262f'],['orange','Orange','#ff6d00']].forEach(function(c){
+      [['purple','Purple','#7a3cff'],['blue','Blue','#1565ff'],['turquoise','Turquoise','#00bfa5'],['green','Green','#00c853'],['orange','Orange','#ff6d00'],['red','Red','#e5262f']].forEach(function(c){
         var b=document.createElement('button');b.type='button';b.className='swt ripple';b.style.background=c[2];b.setAttribute('role','radio');b.setAttribute('aria-label',c[1]);b.dataset.a=c[0];
         b.setAttribute('aria-checked',curA===c[0]?'true':'false');
         b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
