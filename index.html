@@ -17,25 +17,25 @@
 /* Layout: one column, top app bar, hero card with progress ring, stat tiles, then 12 month cards. */
 :root{
   --bg:#000000; --surface:#121212; --surface-2:#1c1a21; --line:#2a2733;
-  --purple:#b388ff; --purple-deep:#7c4dff; --on-purple:#12002b;
+  --purple:#a66bff; --purple-deep:#7a3cff; --on-purple:#12002b;
   --text:#f2eef8; --muted:#9a93a8;
   --font:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;
   --e1:0 1px 2px rgba(0,0,0,.6),0 1px 3px 1px rgba(var(--deep-rgb),.10);
   --e3:0 4px 8px 3px rgba(var(--deep-rgb),.22),0 1px 3px rgba(0,0,0,.7);
-  --accent-rgb:179,136,255; --deep-rgb:124,77,255; --warm-today:#5a3fa0; --r4f:#6a3fe0; --r4s:#c7a6ff; --r5f:#8d5cff; --r5s:#b894ff; --glow:#b388ff; --snack-bg:#e8def8; --snack-accent:#5b2fd6;
-  --bar:#000; --tabbg:#000; --dot:#2a2633; --dot-base:#1c1a24; --dot-future:#17151d; --dot-warm:#8a73c9;
-  --warm-line:#3a3350; --warm-bg:#3b2a66; --warm-on:#e6d8ff; --past-text:#6f6980; --past-border:#25222d; --heat0:#14121a; --heatm:#2b2736;
+  --accent-rgb:166,107,255; --deep-rgb:122,60,255; --warm-today:#6a3fe0; --r4f:#6a3fe0; --r4s:#c7a6ff; --r5f:#8d5cff; --r5s:#b894ff; --glow:#b388ff; --snack-bg:#e8def8; --snack-accent:#5b2fd6;
+  --bar:#000; --tabbg:#000; --dot:#2a2633; --dot-base:#1c1a24; --dot-future:#17151d; --dot-warm:#9b7bf0;
+  --warm-line:#43347a; --warm-bg:#3d2373; --warm-on:#ead9ff; --past-text:#6f6980; --past-border:#25222d; --heat0:#14121a; --heatm:#2b2736;
   color-scheme:dark;
 }
 html[data-theme="light"]{
   --bg:#f6f3fb; --surface:#ffffff; --surface-2:#ece6f5; --line:#ddd5ea;
-  --purple:#7c4dff; --purple-deep:#6a3fe0; --on-purple:#ffffff;
+  --purple:#7c3dff; --purple-deep:#6a2cf0; --on-purple:#ffffff;
   --text:#1d1b20; --muted:#6b647a;
   --e1:0 1px 2px rgba(60,40,110,.12),0 1px 3px 1px rgba(var(--deep-rgb),.08);
   --e3:0 4px 8px 3px rgba(var(--deep-rgb),.18),0 1px 3px rgba(60,40,110,.2);
-  --bar:#ffffff; --tabbg:#ffffff; --dot:#e4dcf2; --dot-base:#ece6f5; --dot-future:#f0ebf8; --dot-warm:#a58dff;
-  --warm-line:#c9bce6; --warm-bg:#e2d6ff; --warm-on:#3b1a8a; --past-text:#8a83a0; --past-border:#e3dcef; --heat0:#ece6f5; --heatm:#d9d0ea;
-  --accent-rgb:124,77,255;
+  --bar:#ffffff; --tabbg:#ffffff; --dot:#e4dcf2; --dot-base:#ece6f5; --dot-future:#f0ebf8; --dot-warm:#a07bff;
+  --warm-line:#c9b8f5; --warm-bg:#e4d8ff; --warm-on:#3b1a8a; --past-text:#8a83a0; --past-border:#e3dcef; --heat0:#ece6f5; --heatm:#d9d0ea;
+  --accent-rgb:124,61,255; --deep-rgb:106,44,240;
   color-scheme:light;
 }
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -159,15 +159,15 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 </style>
 <style>
 /* accent colours */
-html[data-accent="blue"]{--warm-today:#2f5ca8;--r4f:#2f6fe8;--r4s:#a8c8ff;--r5f:#4d8dff;--r5s:#9cc0ff;--glow:#82b1ff;--snack-bg:#dde8fb;--snack-accent:#1e4fd6}
-html[data-accent="blue"]:not([data-theme="light"]){--purple:#82b1ff;--purple-deep:#448aff;--on-purple:#001a3d;--accent-rgb:130,177,255;--deep-rgb:68,138,255;--warm-bg:#1f3a66;--warm-line:#2a3a55;--warm-on:#d6e6ff;--dot-warm:#6f94d6}
-html[data-theme="light"][data-accent="blue"]{--purple:#2962ff;--purple-deep:#1e4fd6;--on-purple:#ffffff;--accent-rgb:41,98,255;--deep-rgb:41,98,255;--warm-bg:#d6e4ff;--warm-line:#b9cdee;--warm-on:#12306e;--dot-warm:#7fa2ee}
-html[data-accent="green"]{--warm-today:#237a4a;--r4f:#0f9d58;--r4s:#9bf3c6;--r5f:#22c36f;--r5s:#8aefbb;--glow:#69f0ae;--snack-bg:#ddf3e5;--snack-accent:#137a33}
-html[data-accent="green"]:not([data-theme="light"]){--purple:#69f0ae;--purple-deep:#00c853;--on-purple:#00210f;--accent-rgb:105,240,174;--deep-rgb:0,200,83;--warm-bg:#14502f;--warm-line:#274a35;--warm-on:#d0ffe6;--dot-warm:#4fb583}
-html[data-theme="light"][data-accent="green"]{--purple:#1b8e3e;--purple-deep:#137a33;--on-purple:#ffffff;--accent-rgb:27,142,62;--deep-rgb:27,142,62;--warm-bg:#d2f0dc;--warm-line:#b5dcc2;--warm-on:#0d4a24;--dot-warm:#5fc08a}
-html[data-accent="red"]{--warm-today:#a83a3a;--r4f:#d93a3a;--r4s:#ffb3ac;--r5f:#f05555;--r5s:#ffa59e;--glow:#ff8a80;--snack-bg:#fbe0de;--snack-accent:#b71c1c}
-html[data-accent="red"]:not([data-theme="light"]){--purple:#ff8a80;--purple-deep:#ff5252;--on-purple:#3d0000;--accent-rgb:255,138,128;--deep-rgb:255,82,82;--warm-bg:#5a2020;--warm-line:#4a2a2a;--warm-on:#ffe0dc;--dot-warm:#d9776f}
-html[data-theme="light"][data-accent="red"]{--purple:#d32f2f;--purple-deep:#b71c1c;--on-purple:#ffffff;--accent-rgb:211,47,47;--deep-rgb:211,47,47;--warm-bg:#ffdcd8;--warm-line:#eebcb7;--warm-on:#7a1111;--dot-warm:#ee8a84}
+html[data-accent="blue"]{--warm-today:#1f56c8;--r4f:#1a5fe0;--r4s:#a8c8ff;--r5f:#3d8bff;--r5s:#9cc0ff;--glow:#5aa0ff;--snack-bg:#dde8fb;--snack-accent:#0d4fd9}
+html[data-accent="blue"]:not([data-theme="light"]){--purple:#3d8bff;--purple-deep:#1565ff;--on-purple:#001a3d;--accent-rgb:61,139,255;--deep-rgb:21,101,255;--warm-bg:#123a7a;--warm-line:#1f4a8f;--warm-on:#d6e6ff;--dot-warm:#5f95f0}
+html[data-theme="light"][data-accent="blue"]{--purple:#1565ff;--purple-deep:#0d4fd9;--on-purple:#ffffff;--accent-rgb:21,101,255;--deep-rgb:13,79,217;--warm-bg:#d3e3ff;--warm-line:#a9c4f5;--warm-on:#0d2f7a;--dot-warm:#6a9bf5}
+html[data-accent="green"]{--warm-today:#0d8a47;--r4f:#00b35a;--r4s:#9bf3c6;--r5f:#00e676;--r5s:#8aefbb;--glow:#3df59a;--snack-bg:#ddf3e5;--snack-accent:#00853d}
+html[data-accent="green"]:not([data-theme="light"]){--purple:#00e676;--purple-deep:#00c853;--on-purple:#00210f;--accent-rgb:0,230,118;--deep-rgb:0,200,83;--warm-bg:#0b5a2c;--warm-line:#17673a;--warm-on:#cfffe3;--dot-warm:#3fd08a}
+html[data-theme="light"][data-accent="green"]{--purple:#009e4a;--purple-deep:#00853d;--on-purple:#ffffff;--accent-rgb:0,158,74;--deep-rgb:0,133,61;--warm-bg:#cdf3dd;--warm-line:#9fdcb8;--warm-on:#0a4a24;--dot-warm:#4fcf88}
+html[data-accent="red"]{--warm-today:#c42a35;--r4f:#d9262f;--r4s:#ffb3ac;--r5f:#ff4d4d;--r5s:#ffa59e;--glow:#ff6b6b;--snack-bg:#fbe0de;--snack-accent:#c4161f}
+html[data-accent="red"]:not([data-theme="light"]){--purple:#ff4d4d;--purple-deep:#e5262f;--on-purple:#2b0000;--accent-rgb:255,77,77;--deep-rgb:229,38,47;--warm-bg:#6e1a1f;--warm-line:#7a2a30;--warm-on:#ffd9d9;--dot-warm:#f0706c}
+html[data-theme="light"][data-accent="red"]{--purple:#e5262f;--purple-deep:#c4161f;--on-purple:#ffffff;--accent-rgb:229,38,47;--deep-rgb:196,22,31;--warm-bg:#ffd9d9;--warm-line:#f0b0b0;--warm-on:#7a1111;--dot-warm:#f58a8a}
 .swatches{display:flex;gap:14px;margin-top:2px}
 .swt{width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
 .swt svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
@@ -302,6 +302,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
 .person{background:var(--surface-2);border-radius:18px;padding:14px;border:1px solid transparent}
 .person.me{border-color:var(--purple-deep)}
 .ptop{display:flex;align-items:center;gap:12px}
+.person.me .av{background:var(--purple);color:var(--on-purple)}
 .av{width:40px;height:40px;border-radius:50%;flex:none;object-fit:cover;background:var(--line);display:grid;place-items:center;font-weight:500;color:var(--purple)}
 .pname{flex:1;min-width:0}
 .pname b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -978,7 +979,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
       var cl=document.createElement('div');cl.innerHTML='Theme colour<small style="display:block;color:var(--muted);font-size:13px;margin-top:2px">Pick the accent colour</small>';
       var sg=document.createElement('div');sg.className='swatches';sg.setAttribute('role','radiogroup');sg.setAttribute('aria-label','Theme colour');
       var curA=document.documentElement.getAttribute('data-accent')||'purple';
-      [['purple','Purple','#7c4dff'],['blue','Blue','#448aff'],['green','Green','#00c853'],['red','Red','#ff5252']].forEach(function(c){
+      [['purple','Purple','#7a3cff'],['blue','Blue','#1565ff'],['green','Green','#00c853'],['red','Red','#e5262f']].forEach(function(c){
         var b=document.createElement('button');b.type='button';b.className='swt ripple';b.style.background=c[2];b.setAttribute('role','radio');b.setAttribute('aria-label',c[1]);b.dataset.a=c[0];
         b.setAttribute('aria-checked',curA===c[0]?'true':'false');
         b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
