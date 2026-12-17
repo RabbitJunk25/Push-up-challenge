@@ -97,14 +97,14 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 #months .chip{font-size:10px;padding:1px 6px}
 #months .dow{display:none}
 #months .grid{padding:0;gap:5px}
-#months .day{font-size:0;line-height:0;color:transparent;border:0;border-radius:50%;background:var(--dot-base);opacity:1;overflow:visible;min-width:0}
+#months .day{font-size:10px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums;color:var(--muted);padding:0;border:0;border-radius:50%;background:var(--dot-base);opacity:1;overflow:visible;min-width:0}
 #months .day.past{background:var(--dot)}
 #months .day.future{background:var(--dot-future);opacity:1}
-#months .day.done{background:var(--purple)}
+#months .day.done{background:var(--purple);color:var(--on-purple)}
 #months .day.warm{background:var(--dot);border:0}
 #months .day.warm.done{background:var(--dot-warm);border:0}
-#months .day.today{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--purple);border:0;background:var(--dot)}
-#months .day.today.done{background:var(--purple)}
+#months .day.today{color:var(--text);box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--purple);border:0;background:var(--dot)}
+#months .day.today.done{background:var(--purple);color:var(--on-purple)}
 #months .day::after,#months .day.has-log::after{display:none}
 #months .day i{display:none}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);padding:2px 4px 12px}
