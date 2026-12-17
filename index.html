@@ -118,6 +118,10 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 .exe div{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
 .exe div em{font-style:normal;color:var(--muted)}
 .exe small{font-size:12px;color:var(--muted)}
+.exrow.none .exd b{color:var(--muted)}
+.exe .nl{color:var(--muted);font-size:13px;padding-top:3px}
+.exmore[hidden]{display:none}
+.exmore{display:block;margin:0 auto 6px;padding:10px 14px}
 .exempty{font-size:14px;color:var(--muted);padding:6px 2px 12px}
 </style>
 <header class="bar">
@@ -331,7 +335,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
 </section>
 <footer id="foot">Saved on this device</footer>
 </main></div>
-<div class="page" id="pg2"><main><section class="curm" id="curMonth" aria-label="This month"></section><section class="cprog" aria-label="Challenge progress"><div class="cp-top"><b>Challenge progress</b><span id="cpPct">0%</span></div><div class="cp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="cpBar"><i id="cpFill"></i></div><p id="cpSub"></p></section><section class="exc" id="exCard" aria-label="Other exercises"><div class="cp-top"><b>Other exercises</b><span id="exTot"></span></div><div id="exList" class="exlist"></div></section><section class="board" id="ovBoard" aria-label="Friends stats" hidden><div class="bhead"><h2>Friends</h2></div><div class="people" id="ovPeople"></div><p class="ovnote" id="ovNote"></p></section></main></div>
+<div class="page" id="pg2"><main><section class="curm" id="curMonth" aria-label="This month"></section><section class="cprog" aria-label="Challenge progress"><div class="cp-top"><b>Challenge progress</b><span id="cpPct">0%</span></div><div class="cp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="cpBar"><i id="cpFill"></i></div><p id="cpSub"></p></section><section class="exc" id="exCard" aria-label="Other exercises"><div class="cp-top"><b>Other exercises</b><span id="exTot"></span></div><div id="exList" class="exlist"></div><button type="button" class="text-btn ripple exmore" id="exMore" hidden></button></section><section class="board" id="ovBoard" aria-label="Friends stats" hidden><div class="bhead"><h2>Friends</h2></div><div class="people" id="ovPeople"></div><p class="ovnote" id="ovNote"></p></section></main></div>
 <div class="page" id="pg1"><main><div class="legend" aria-hidden="true"><span><i class="ld"></i>Done</span><span><i class="ld lw"></i>Warm-up</span><span><i class="ld lm"></i>Missed</span><span><i class="ld lt"></i>Today</span></div><section class="months" id="months" aria-label="Year view"></section></main></div>
 </div>
 <div class="scrim" id="scrim"></div>
@@ -473,21 +477,27 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     curCnt.textContent=n+' / '+(curRange[1]-curRange[0]+1);
   }
 
+  var exAll=false, EXN=14;
   function renderEx(){
-    var keys=Object.keys(logs).filter(function(k){return logs[k]&&logs[k].length}).sort().reverse();
     var box=$('exList');box.textContent='';
-    var total=0;keys.forEach(function(k){total+=logs[k].length});
-    $('exTot').textContent=keys.length?total+(total===1?' entry':' entries')+' · '+plural(keys.length,'day'):'';
-    if(!keys.length){var e=document.createElement('p');e.className='exempty';e.textContent='Nothing logged yet. Tap a day in the calendar to note other exercises.';box.appendChild(e);return}
-    keys.forEach(function(k){
-      var i=idxOfKey(k),dt=new Date(START+i*DAY),row=document.createElement('button');row.type='button';row.className='exrow ripple';row.dataset.i=i;
+    var last=Math.max(-1,Math.min(todayIdx(),N-1)),total=0,days=0;
+    for(var k in logs){if(logs[k]&&logs[k].length){total+=logs[k].length;days++}}
+    $('exTot').textContent=days?total+(total===1?' entry':' entries')+' \u00b7 '+plural(days,'day'):'';
+    if(last<0){var e=document.createElement('p');e.className='exempty';e.textContent='Days will appear here from 16 December.';box.appendChild(e);$('exMore').hidden=true;return}
+    var shown=0,count=last+1;
+    for(var i=last;i>=0;i--){
+      if(!exAll&&shown>=EXN)break;shown++;
+      var key=keyOf(i),list=logs[key]||[],dt=new Date(START+i*DAY),row=document.createElement('button');row.type='button';row.className='exrow ripple'+(list.length?'':' none');row.dataset.i=i;
       var d=document.createElement('div');d.className='exd';
-      var b=document.createElement('b');b.textContent=dt.getUTCDate();var m=document.createElement('span');m.textContent=MONTHS[dt.getUTCMonth()].slice(0,3);d.appendChild(b);d.appendChild(m);
+      var bb=document.createElement('b');bb.textContent=dt.getUTCDate();var m=document.createElement('span');m.textContent=MONTHS[dt.getUTCMonth()].slice(0,3);d.appendChild(bb);d.appendChild(m);
       var c=document.createElement('div');c.className='exe';
-      logs[k].forEach(function(en){var l=document.createElement('div');l.appendChild(document.createTextNode(en.n));if(en.d){var x=document.createElement('em');x.textContent=' \u00b7 '+en.d;l.appendChild(x)}c.appendChild(l)});
-      row.setAttribute('aria-label',longLabel(i)+': '+logs[k].length+(logs[k].length===1?' entry':' entries'));
+      if(list.length){list.forEach(function(en){var l=document.createElement('div');l.appendChild(document.createTextNode(en.n));if(en.d){var x=document.createElement('em');x.textContent=' \u00b7 '+en.d;l.appendChild(x)}c.appendChild(l)})}
+      else{var l0=document.createElement('div');l0.className='nl';l0.textContent='Nothing logged';c.appendChild(l0)}
+      row.setAttribute('aria-label',longLabel(i)+': '+(list.length?plural(list.length,'entry').replace('entrys','entries'):'nothing logged'));
       row.appendChild(d);row.appendChild(c);box.appendChild(row);
-    });
+    }
+    var more=$('exMore');more.hidden=count<=EXN;
+    more.textContent=exAll?'Show fewer days':'Show earlier days ('+(count-EXN)+' more)';
   }
 
   /* ---------- render ---------- */
@@ -655,6 +665,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     var i=+b.dataset.i;if(i>todayIdx())return;
     openSheet(i);
   });
+  $('exMore').addEventListener('click',function(){exAll=!exAll;renderEx()});
   $('exList').addEventListener('click',function(e){var b=e.target.closest('.exrow');if(b)openSheet(+b.dataset.i)});
   $('shClose').addEventListener('click',closeSheet);
   $('rClose').addEventListener('click',closeSheet);
