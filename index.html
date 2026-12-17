@@ -124,8 +124,13 @@ main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-rig
 .day.today.done{background:var(--purple);border-color:var(--purple);color:var(--on-purple)}
 .pad{aspect-ratio:1}
 footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
-.board{display:none!important}
-.board-off{background:var(--surface);border-radius:24px;padding:16px;box-shadow:var(--e1)}
+.board{background:var(--surface);border-radius:24px;padding:16px;box-shadow:var(--e1)}
+.board[hidden]{display:none}
+.bform{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.brow{display:flex;gap:8px;flex-wrap:wrap}
+.brow .add-btn{flex:1;min-width:140px;padding:0 16px}
+.add-btn.alt{background:transparent;color:var(--purple);border:1px solid var(--purple-deep)}
+.gcode{font-size:12px;color:var(--muted);margin-top:2px}
 .bhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .bhead h2{font-size:18px;font-weight:500}
 .vs{font-size:14px;color:var(--text);margin:6px 0 4px}
@@ -233,9 +238,14 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
 .add-btn{height:48px;border-radius:24px;background:var(--purple);color:var(--on-purple);font-weight:500;letter-spacing:.3px}
 .add-btn:active{transform:scale(.98)}
 </style>
-<section class="board" id="board" aria-label="Friends dashboard">
-  <div class="bhead"><h2>Friends</h2><button class="text-btn ripple" id="shareBtn" type="button" hidden>Invite a friend</button></div>
+<section class="board" id="board" aria-label="Friends dashboard" hidden>
+  <div class="bhead"><h2>Friends</h2><span><button class="text-btn ripple" id="inviteBtn" type="button" hidden>Invite</button><button class="text-btn ripple" id="leaveBtn" type="button" hidden>Leave</button></span></div>
   <p class="vs" id="vs"></p>
+  <form class="bform" id="joinForm" autocomplete="off" hidden>
+    <div class="fld"><input id="jName" maxlength="24" required placeholder=" "><label for="jName">Your name</label></div>
+    <div class="fld"><input id="jCode" maxlength="20" placeholder=" " autocapitalize="none" spellcheck="false"><label for="jCode">Group code (from a friend)</label></div>
+    <div class="brow"><button class="add-btn ripple" type="submit" id="joinBtn">Join group</button><button class="add-btn alt ripple" type="button" id="newBtn">Start a new group</button></div>
+  </form>
   <div class="people" id="people"></div>
   <p class="bnote" id="boardNote"></p>
 </section>
@@ -275,6 +285,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
 </div>
 <div class="snack" id="snack" role="status" aria-live="polite"><span id="snackText"></span><button type="button" id="snackAct">UNDO</button></div>
 
+<script src="config.js"></script>
 <script>
 (function(){
   /* Index 0 is 16 Dec 2026. Indexes 0-15 are the warm-up, 16-380 are the 365 challenge days of 2027. */
@@ -312,7 +323,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
   function phaseText(i){return i<WARM?'Warm-up day '+(i+1)+' of '+WARM:'Challenge day '+(i-WARM+1)+' of '+CHAL}
 
   /* ---------- persistence ---------- */
-  var LS='pushups-2027', remote=null, uid=null, synced=false;
+  var LS='pushups-2027';
   var KEYRE=/^\d{4}-\d\d-\d\d$/;
   function loadLocal(){
     try{
@@ -323,17 +334,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     }catch(e){}
   }
   function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({done:Array.from(done),logs:logs}))}catch(e){}}
-  function remoteDoc(k){return remote.doc('data/users/'+uid+'/'+k)}
-  function persist(k){
-    saveLocal();
-    if(!remote)return;
-    pushProgress();
-    try{
-      var on=done.has(k), lg=logs[k]||[];
-      var p=(on||lg.length)?remoteDoc(k).set({done:on,log:lg,at:Date.now()}):remoteDoc(k).delete();
-      if(p&&p.catch)p.catch(function(){});
-    }catch(e){}
-  }
+  function persist(k){saveLocal();pushProgress()}
 
   /* ---------- build calendar once: Dec 2026 (from the 16th) then Jan-Dec 2027 ---------- */
   function build(){
@@ -575,20 +576,12 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
   /* ---------- offline support ---------- */
   if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 
-  /* ---------- share (shown only where the host offers it) ---------- */
-  (async function(){
-    try{
-      if(!window.claude||!window.claude.use)return;
-      var ui=await window.claude.use('ui');if(!ui||!ui.share)return;
-      var latest=null,btn=$('shareBtn');
-      var sh=await ui.share({at:btn,change:function(st){latest=st;btn.hidden=!st}});
-      btn.addEventListener('click',function(){sh.set({open:!(latest&&latest.open)})});
-    }catch(e){}
-  })();
-
-  /* ---------- friends dashboard ---------- */
-  var peers={}, canShare=true, userNs=null, boardTimer=null, boardTok=0, lastPushed='', pushTimer=null;
-  var BITS=new RegExp('^[01]{'+N+'}$');
+  /* ---------- friends dashboard (Firebase, optional) ---------- */
+  var CFG=window.PUSHUP_FIREBASE, SK='pushups-sync', G={name:'',code:''}, uid=null, peers={}, fbReady=null, ref=null, joined=false;
+  var boardTimer=null, pushTimer=null, lastPushed='';
+  var BITS=new RegExp('^[01]{'+N+'}$'), CODE=/^[a-z0-9]{6,20}$/;
+  try{var sv=JSON.parse(localStorage.getItem(SK)||'null');if(sv&&CODE.test(sv.code||''))G={name:String(sv.name||'').slice(0,24),code:sv.code}}catch(e){}
+  function saveG(){try{localStorage.setItem(SK,JSON.stringify(G))}catch(e){}}
   function myBits(){var a=[];for(var i=0;i<N;i++)a.push(done.has(keyOf(i))?'1':'0');return a.join('')}
   function analyze(has){
     var t=todayIdx(),wd=0,cd=0,run=0,best=0,cur=0,last=Math.min(t,N-1);
@@ -604,39 +597,73 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     for(var i=0;i<N;i++){var e=document.createElement('i');var c=has(i)?(i<WARM?'w':'d'):(i<t?'m':'f');if(i===t)c+=' t';e.className=c;h.appendChild(e)}
     return h;
   }
+  function loadScript(u){return new Promise(function(ok,no){var x=document.createElement('script');x.src=u;x.onload=ok;x.onerror=no;document.head.appendChild(x)})}
+  function fbInit(){
+    if(fbReady)return fbReady;
+    var V='https://www.gstatic.com/firebasejs/10.12.2/';
+    fbReady=loadScript(V+'firebase-app-compat.js').then(function(){return loadScript(V+'firebase-auth-compat.js')}).then(function(){return loadScript(V+'firebase-database-compat.js')}).then(function(){
+      if(!firebase.apps.length)firebase.initializeApp(CFG);
+      return firebase.auth().signInAnonymously();
+    }).then(function(cred){uid=cred.user.uid}).catch(function(e){fbReady=null;throw e});
+    return fbReady;
+  }
+  function pathOf(){return 'rooms/'+G.code+'/players'}
   function pushProgress(){
-    if(!remote||!uid||!canShare)return;
+    if(!joined||!uid)return;
     clearTimeout(pushTimer);
     pushTimer=setTimeout(function(){
       var b=myBits();if(b===lastPushed)return;lastPushed=b;
-      try{
-        var p=remote.doc('progress/'+uid).set({days:b,upd:Date.now()});
-        if(p&&p.catch)p.catch(function(){canShare=false;lastPushed='';scheduleBoard()});
-      }catch(e){canShare=false;scheduleBoard()}
+      firebase.database().ref(pathOf()+'/'+uid).set({name:G.name,days:b,upd:Date.now()}).catch(function(){lastPushed='';note('Could not sync. Check your connection.')});
     },800);
   }
+  function note(t){$('boardNote').textContent=t}
+  function startSync(){
+    return fbInit().then(function(){
+      if(ref)ref.off();
+      ref=firebase.database().ref(pathOf());
+      joined=true;lastPushed='';
+      ref.on('value',function(snap){
+        var v=snap.val()||{},np={};
+        Object.keys(v).forEach(function(id){var q=v[id];if(q&&typeof q.days==='string'&&BITS.test(q.days))np[id]={days:q.days,name:String(q.name||'Friend').slice(0,24)}});
+        peers=np;scheduleBoard();
+      },function(){note('No access to this group. Check the code.')});
+      pushProgress();scheduleBoard();
+    });
+  }
   function scheduleBoard(){clearTimeout(boardTimer);boardTimer=setTimeout(renderBoard,80)}
+  function randCode(){var a='abcdefghjkmnpqrstuvwxyz23456789',r=new Uint8Array(8),o='';crypto.getRandomValues(r);for(var i=0;i<8;i++)o+=a[r[i]%a.length];return o}
+  function inviteLink(){return location.href.split('#')[0].split('?')[0]+'?g='+G.code}
+  function join(name,code){
+    name=name.trim().slice(0,24);code=code.trim().toLowerCase();
+    if(!name)return;
+    if(!CODE.test(code)){note('Group codes are 6 to 20 letters or numbers.');return}
+    G={name:name,code:code};saveG();note('Connecting...');
+    startSync().then(function(){note('')}).catch(function(){joined=false;note('Could not connect. Check your connection and Firebase setup.');scheduleBoard()});
+    scheduleBoard();
+  }
   async function renderBoard(){
-    var tok=++boardTok, t=todayIdx();
-    var rows=[{id:uid||'me',me:true,has:function(i){return done.has(keyOf(i))}}];
+    var board=$('board');
+    if(!CFG){board.hidden=true;return}
+    board.hidden=false;
+    var inGroup=!!G.code&&G.name;
+    $('joinForm').hidden=inGroup;$('inviteBtn').hidden=!inGroup;$('leaveBtn').hidden=!inGroup;
+    var box=$('people');box.textContent='';
+    var vs=$('vs');
+    if(!inGroup){vs.textContent='Track progress with friends. Join with a group code, or start a group and invite them.';return}
+    var t=todayIdx();
+    var rows=[{id:uid||'me',me:true,name:G.name,has:function(i){return done.has(keyOf(i))}}];
     Object.keys(peers).forEach(function(id){
       if(id===uid)return;
-      var b=peers[id];rows.push({id:id,me:false,has:function(i){return b.charAt(i)==='1'}});
+      var b=peers[id].days;rows.push({id:id,me:false,name:peers[id].name,has:function(i){return b.charAt(i)==='1'}});
     });
-    var ps={},me=null;
-    try{if(userNs){me=await userNs.me();ps=await userNs.profiles(rows.filter(function(r){return !r.me}).map(function(r){return r.id}))}}catch(e){}
-    if(tok!==boardTok)return;
-    rows.forEach(function(r){r.a=analyze(r.has);var p=r.me?me:ps[r.id];r.name=r.me?'You':((p&&p.name)||'Friend');r.avatar=p&&p.avatarUrl||''});
+    rows.forEach(function(r){r.a=analyze(r.has)});
     rows.sort(function(x,y){return y.a.all-x.a.all||y.a.cur-x.a.cur||(x.me?-1:1)});
-    var box=$('people');box.textContent='';
     rows.forEach(function(r){
       var card=document.createElement('article');card.className='person'+(r.me?' me':'');
       var top=document.createElement('div');top.className='ptop';
-      var av;
-      if(r.avatar){av=document.createElement('img');av.src=r.avatar;av.alt=''}else{av=document.createElement('div');av.textContent=r.name.charAt(0).toUpperCase()}
-      av.className='av';top.appendChild(av);
+      var av=document.createElement('div');av.className='av';av.textContent=r.name.charAt(0).toUpperCase();top.appendChild(av);
       var nm=document.createElement('div');nm.className='pname';
-      var b=document.createElement('b');b.textContent=r.name;nm.appendChild(b);
+      var b=document.createElement('b');b.textContent=r.me?r.name+' (you)':r.name;nm.appendChild(b);
       var sp=document.createElement('span');sp.textContent=r.a.all+' of '+r.a.elapsed+' days done';nm.appendChild(sp);
       top.appendChild(nm);
       var mini=document.createElement('div');mini.className='pmini';mini.innerHTML=badge(r.a.rank);mini.setAttribute('aria-label','Rank '+RANKS[r.a.rank]);top.appendChild(mini);
@@ -650,15 +677,33 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
       card.appendChild(st);card.appendChild(heatEl(r.has,t));
       box.appendChild(card);
     });
-    var vs=$('vs');
     if(rows.length===2){
       var mine=rows.filter(function(r){return r.me})[0],other=rows.filter(function(r){return !r.me})[0],d=mine.a.all-other.a.all;
       vs.textContent=d>0?'You are '+plural(d,'day')+' ahead of '+other.name+'.':d<0?other.name+' is '+plural(-d,'day')+' ahead of you.':'You and '+other.name+' are level.';
     }else if(rows.length>2){
       vs.textContent=rows[0].me?'You lead the group.':rows[0].name+' leads the group.';
-    }else vs.textContent=remote?'Invite a friend to see each other\u2019s progress here.':'Friends appear here when the app is opened signed in to Claude.';
-    $('boardNote').textContent=!remote?'':canShare?'Friends see your days done, streaks and rank. Journal entries stay private.':'Your progress is not shared because you have view-only access. Ask the owner for edit access.';
+    }else vs.textContent='Group code: '+G.code+'. Tap Invite to share it with a friend.';
+    if(!$('boardNote').textContent)note('Friends see your name, days done, streaks and rank. Journal entries stay private.');
   }
+  $('joinForm').addEventListener('submit',function(e){e.preventDefault();join($('jName').value,$('jCode').value)});
+  $('newBtn').addEventListener('click',function(){var n=$('jName').value.trim();if(!n){$('jName').focus();return}join(n,randCode())});
+  $('inviteBtn').addEventListener('click',function(){
+    var link=inviteLink(),msg='Join my push-up challenge group';
+    if(navigator.share){navigator.share({title:'Push up challenge',text:msg,url:link}).catch(function(){})}
+    else if(navigator.clipboard){navigator.clipboard.writeText(link).then(function(){snack('Invite link copied')},function(){note(link)})}
+    else note(link);
+  });
+  $('leaveBtn').addEventListener('click',function(){
+    if(!confirm('Leave this group? Your progress stays on this device.'))return;
+    try{if(ref)ref.off();if(uid&&firebase)firebase.database().ref(pathOf()+'/'+uid).remove().catch(function(){})}catch(e){}
+    joined=false;ref=null;peers={};G={name:'',code:''};try{localStorage.removeItem(SK)}catch(e){}
+    note('');scheduleBoard();
+  });
+  (function(){
+    var m=/[?&]g=([a-z0-9]{6,20})/i.exec(location.search);
+    if(m&&!G.code){$('jCode').value=m[1].toLowerCase()}
+    if(CFG&&G.code&&G.name)startSync().catch(function(){joined=false;note('Could not connect to sync.')});
+  })();
 
   /* ---------- start ---------- */
   build();loadLocal();render();
@@ -667,42 +712,6 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
   setInterval(tick,60000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
 
-  /* ---------- account sync (optional) ---------- */
-  (async function(){
-    try{
-      if(!window.claude||!window.claude.use)return;
-      var db=await window.claude.use('db'), user=await window.claude.use('user');
-      if(!db||!user)return;
-      uid=await user.id();if(!uid)return;
-      remote=db;userNs=user;
-      try{db.collection('progress').onSnapshot(function(snap){
-        var np={};
-        snap.docs.forEach(function(d){var v=d.data()||{};if(typeof v.days==='string'&&BITS.test(v.days))np[d.id]=v.days});
-        peers=np;scheduleBoard();
-      })}catch(e){}
-      db.collection('data/users/'+uid).onSnapshot(function(snap){
-        var ids=new Set(), rl={};
-        snap.docs.forEach(function(d){
-          if(!KEYRE.test(d.id))return;
-          var v=d.data()||{};
-          if(v.done)ids.add(d.id);
-          var l=cleanLog(v.log);if(l.length)rl[d.id]=l;
-        });
-        var cached=snap.metadata&&snap.metadata.fromCache;
-        if(!synced&&cached)return;
-        if(!synced){
-          synced=true;
-          var up={};
-          done.forEach(function(k){if(!ids.has(k)){ids.add(k);up[k]=1}});
-          Object.keys(logs).forEach(function(k){if(!rl[k]){rl[k]=logs[k];up[k]=1}});
-          done=ids;logs=rl;
-          Object.keys(up).forEach(persist);
-          $('foot').textContent='Saved to your Claude account';
-        }
-        done=ids;logs=rl;saveLocal();render();pushProgress();
-      });
-    }catch(e){}
-  })();
 })();
 </script>
 </body>

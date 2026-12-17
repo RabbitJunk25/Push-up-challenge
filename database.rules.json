@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        "players": {
+          ".read": "auth != null",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['name','days','upd']) && newData.child('name').isString() && newData.child('name').val().length <= 24 && newData.child('days').isString() && newData.child('days').val().length === 381 && newData.child('upd').isNumber()",
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    }
+  }
+}

@@ -17,3 +17,7 @@ Progress is saved on the device you use, in the browser's local storage. It does
 ## Run locally
 
 Open `index.html` in a browser, or serve the folder with any static file server.
+
+## Friends sync
+
+Optional. Follow `SETUP-SYNC.md` to add a free Firebase project, then friends can join a group and see each other's progress. Without it the app works on one device.
