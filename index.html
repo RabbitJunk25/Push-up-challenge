@@ -69,6 +69,33 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 .ovnote{font-size:13px;color:var(--muted);margin-top:10px}
 .ovp .pstats{margin-top:12px}
 </style>
+<style>
+/* year view: every day is a dot */
+#months{grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}
+#months .cnt{white-space:nowrap}
+@media (min-width:700px){#months{grid-template-columns:repeat(3,1fr)}}
+#months .month{padding:14px 14px 16px}
+#months .mhead{padding:0 2px 10px;min-height:0;border-radius:0}
+#months .mh{gap:6px}
+#months .mh h3{font-size:15px}
+#months .chip{font-size:10px;padding:1px 6px}
+#months .dow{display:none}
+#months .grid{padding:0;gap:5px}
+#months .day{font-size:0;line-height:0;color:transparent;border:0;border-radius:50%;background:#1c1a24;opacity:1;overflow:visible;min-width:0}
+#months .day.past{background:#2a2633}
+#months .day.future{background:#17151d;opacity:1}
+#months .day.done{background:var(--purple)}
+#months .day.warm{background:#2a2633;border:0}
+#months .day.warm.done{background:#8a73c9;border:0}
+#months .day.today{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--purple);border:0;background:#2a2633}
+#months .day.today.done{background:var(--purple)}
+#months .day::after,#months .day.has-log::after{display:none}
+#months .day i{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);padding:2px 4px 12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.ld{width:10px;height:10px;border-radius:50%;background:var(--purple);display:inline-block}
+.ld.lw{background:#8a73c9}.ld.lm{background:#2a2633}.ld.lt{background:#2a2633;box-shadow:0 0 0 1.5px var(--purple)}
+</style>
 <header class="bar">
   <div><h1>Challenge 27</h1><small id="sub">20 a day · 2027</small></div>
   <div class="acts">
@@ -281,7 +308,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
 <footer id="foot">Saved on this device</footer>
 </main></div>
 <div class="page" id="pg2"><main><section class="curm" id="curMonth" aria-label="This month"></section><section class="board" id="ovBoard" aria-label="Friends stats" hidden><div class="bhead"><h2>Friends</h2></div><div class="people" id="ovPeople"></div><p class="ovnote" id="ovNote"></p></section></main></div>
-<div class="page" id="pg1"><main><section class="months" id="months" aria-label="Calendar"></section></main></div>
+<div class="page" id="pg1"><main><div class="legend" aria-hidden="true"><span><i class="ld"></i>Done</span><span><i class="ld lw"></i>Warm-up</span><span><i class="ld lm"></i>Missed</span><span><i class="ld lt"></i>Today</span></div><section class="months" id="months" aria-label="Year view"></section></main></div>
 </div>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" aria-hidden="true">
@@ -374,16 +401,14 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
       var dim=new Date(Date.UTC(y,m+1,0)).getUTCDate();
       var firstIdx=Math.round((Date.UTC(y,m,d0)-START)/DAY);
       var off=(new Date(Date.UTC(y,m,d0)).getUTCDay()+6)%7;
-      var card=document.createElement('article');card.className='month closed'+(mi===0?' warm':'');
-      var head=document.createElement('button');head.type='button';head.className='mhead ripple';head.setAttribute('aria-expanded','false');
+      var card=document.createElement('article');card.className='month'+(mi===0?' warm':'');
+      var head=document.createElement('div');head.className='mhead';
       var left=document.createElement('div');left.className='mh';
-      var h=document.createElement('h3');h.textContent=MONTHS[m]+(mi===0?' 2026':'');left.appendChild(h);
-      if(mi<2){var chip=document.createElement('span');chip.className='chip'+(mi===0?' w':'');chip.textContent=mi===0?'Warm-up':'Challenge starts 1 Jan';left.appendChild(chip)}
+      var h=document.createElement('h3');h.textContent=mi===0?'Dec 2026':MONTHS[m];left.appendChild(h);
+      
       var c=document.createElement('span');c.className='cnt';
       var end=document.createElement('span');end.className='mend';end.appendChild(c);
-      end.insertAdjacentHTML('beforeend','<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');
       head.appendChild(left);head.appendChild(end);card.appendChild(head);
-      head.addEventListener('click',(function(cd,hd){return function(){var c2=cd.classList.toggle('closed');hd.setAttribute('aria-expanded',c2?'false':'true')}})(card,head));
       var g=document.createElement('div');g.className='grid';
       'MTWTFSS'.split('').forEach(function(l){var dd=document.createElement('div');dd.className='dow';dd.textContent=l;g.appendChild(dd)});
       for(var p=0;p<off;p++){var s=document.createElement('div');s.className='pad';g.appendChild(s)}
