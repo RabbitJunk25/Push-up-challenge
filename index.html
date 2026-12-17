@@ -103,7 +103,15 @@ main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-rig
 .months{display:grid;grid-template-columns:1fr;gap:16px}
 @media (min-width:560px){.months{grid-template-columns:1fr 1fr}}
 .month{background:var(--surface);border-radius:20px;padding:16px 14px 14px;box-shadow:var(--e1)}
-.month header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;padding:0 4px}
+.month{padding:0}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:16px 18px;border-radius:20px;min-height:56px}
+.month:not(.closed) .mhead{padding-bottom:8px;border-radius:20px 20px 0 0}
+.mend{display:flex;align-items:center;gap:6px}
+.chev{width:22px;height:22px;fill:none;stroke:var(--muted);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.month:not(.closed) .chev{transform:rotate(180deg)}
+.month.closed .grid{display:none}
+.month .grid{padding:4px 14px 14px}
+.months{align-items:start}
 .month h3{font-size:16px;font-weight:500}
 .mh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .cnt{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -344,12 +352,16 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
       var dim=new Date(Date.UTC(y,m+1,0)).getUTCDate();
       var firstIdx=Math.round((Date.UTC(y,m,d0)-START)/DAY);
       var off=(new Date(Date.UTC(y,m,d0)).getUTCDay()+6)%7;
-      var card=document.createElement('article');card.className='month'+(mi===0?' warm':'');
-      var head=document.createElement('header');
+      var card=document.createElement('article');card.className='month closed'+(mi===0?' warm':'');
+      var head=document.createElement('button');head.type='button';head.className='mhead ripple';head.setAttribute('aria-expanded','false');
       var left=document.createElement('div');left.className='mh';
       var h=document.createElement('h3');h.textContent=MONTHS[m]+(mi===0?' 2026':'');left.appendChild(h);
       if(mi<2){var chip=document.createElement('span');chip.className='chip'+(mi===0?' w':'');chip.textContent=mi===0?'Warm-up':'Challenge starts 1 Jan';left.appendChild(chip)}
-      var c=document.createElement('span');c.className='cnt';head.appendChild(left);head.appendChild(c);card.appendChild(head);
+      var c=document.createElement('span');c.className='cnt';
+      var end=document.createElement('span');end.className='mend';end.appendChild(c);
+      end.insertAdjacentHTML('beforeend','<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');
+      head.appendChild(left);head.appendChild(end);card.appendChild(head);
+      head.addEventListener('click',(function(cd,hd){return function(){var c2=cd.classList.toggle('closed');hd.setAttribute('aria-expanded',c2?'false':'true')}})(card,head));
       var g=document.createElement('div');g.className='grid';
       'MTWTFSS'.split('').forEach(function(l){var dd=document.createElement('div');dd.className='dow';dd.textContent=l;g.appendChild(dd)});
       for(var p=0;p<off;p++){var s=document.createElement('div');s.className='pad';g.appendChild(s)}
