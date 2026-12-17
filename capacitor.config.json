@@ -1,0 +1,7 @@
+{
+  "appId": "com.rabbitjunk.pushupchallenge",
+  "appName": "Push up challenge",
+  "webDir": "www",
+  "backgroundColor": "#000000",
+  "server": { "androidScheme": "https" }
+}

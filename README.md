@@ -21,3 +21,7 @@ Open `index.html` in a browser, or serve the folder with any static file server.
 ## Friends sync
 
 Optional. Follow `SETUP-SYNC.md` to add a free Firebase project, then friends can join a group and see each other's progress. Without it the app works on one device.
+
+## Android app
+
+Every push to `main` builds an installable APK with GitHub Actions (free). Download `Push-up-challenge.apk` from the Releases page, open it on an Android phone and allow "install unknown apps" for your browser or Files app when asked.
