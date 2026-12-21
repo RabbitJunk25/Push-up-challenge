@@ -201,24 +201,6 @@ html[data-theme="light"] .r3{--f:var(--warm-bg);--s:var(--purple-deep);--tx:var(
 .addfab svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
 </style>
 <style>
-#pg1{padding-bottom:0;display:flex;flex-direction:column}
-#pg1 main{flex:1 0 auto;width:100%;padding-bottom:100px}
-.cycwrap{position:sticky;bottom:0;height:0;pointer-events:none;overflow:visible}
-.cycbtn{pointer-events:auto;position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(24px + env(safe-area-inset-bottom));height:48px;padding:0 18px 0 14px;border-radius:24px;background:var(--purple);color:var(--on-purple);display:inline-flex;align-items:center;gap:8px;font:600 14px/1 inherit;font-family:inherit;box-shadow:var(--e3);transition:transform .15s}
-.cycbtn:active{transform:scale(.95)}
-.cycbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.addfab[hidden]{display:none}
-.cyclbl{font-size:15px;font-weight:500;padding:2px 4px 10px}
-.cyclbl[hidden]{display:none}
-:root{--fr:#f2f0f7;--fr-on:#1b1824}
-html[data-theme="light"]{--fr:#2b2536;--fr-on:#fff}
-#months .day.m{background:var(--purple);color:var(--on-purple)}
-#months .day.f{background:var(--fr);color:var(--fr-on)}
-#months .day.m.f{background:var(--purple);color:var(--on-purple);box-shadow:inset 0 0 0 2.5px var(--fr)}
-#months .day.today.f{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--purple)}
-#months .day.today.m.f{box-shadow:inset 0 0 0 2.5px var(--fr),0 0 0 2px var(--bg),0 0 0 3.5px var(--purple)}
-.legend .ld.lf{background:var(--fr)}
-.legend .ld.lb{background:var(--purple);box-shadow:inset 0 0 0 2px var(--fr)}
 </style>
 <style>
 .cur .ctitle{font-size:18px;font-weight:500;padding:16px 18px 0}
@@ -443,7 +425,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
 <footer id="foot">Saved on this device</footer>
 </main></div>
 <div class="page" id="pg2"><main><section class="curm" id="curMonth" aria-label="This month"></section><section class="board" id="ovBoard" aria-label="Friends stats" hidden><div class="bhead"><h2>Friends</h2></div><div class="people" id="ovPeople"></div><p class="ovnote" id="ovNote"></p></section></main></div>
-<div class="page" id="pg1"><main><div class="cyclbl" id="cycLbl" hidden></div><div class="legend" aria-hidden="true"><span><i class="ld"></i>Done</span><span><i class="ld lm"></i>Missed</span><span><i class="ld lt"></i>Today</span><span id="lgF" hidden><i class="ld lf"></i><b id="lgFn" style="font-weight:500"></b></span><span id="lgB" hidden><i class="ld lb"></i>Both</span></div><section class="months" id="months" aria-label="Year view"></section></main><div class="addwrap"><button type="button" class="addfab ripple" id="cycBtn" hidden aria-label="Switch calendar view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></button></div></div>
+<div class="page" id="pg1"><main><div class="legend" aria-hidden="true"><span><i class="ld"></i>Done</span><span><i class="ld lm"></i>Missed</span><span><i class="ld lt"></i>Today</span></div><section class="months" id="months" aria-label="Year view"></section></main></div>
 <div class="page" id="pg3"><main><section class="exc" id="exCard" aria-label="Other exercises"><div class="cp-top"><b>Other exercises</b><span id="exTot"></span></div><div id="exList" class="exlist"></div><button type="button" class="text-btn ripple exmore" id="exMore" hidden></button></section></main><div class="addwrap"><button type="button" class="addfab ripple" id="addEx" aria-label="Add an exercise for today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
 </div>
 <div class="scrim" id="scrim"></div>
@@ -614,25 +596,6 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
   /* ---------- render ---------- */
   var CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var PLUS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-  var calFriend=null, calMode=0;
-  function paintCal(){
-    var btn=$('cycBtn');
-    if(!calFriend){calMode=0;btn.hidden=true;$('cycLbl').hidden=true;$('lgF').hidden=true;$('lgB').hidden=true;return}
-    btn.hidden=false;$('cycLbl').hidden=false;
-    var fn=calFriend.name||'Friend';
-    $('cycLbl').textContent=calMode===0?'Me':calMode===1?fn:'Me & '+fn;
-    btn.setAttribute('aria-label','Calendar shows '+(calMode===0?'my progress':calMode===1?fn+'\u2019s progress':'both of us')+'. Tap to switch.');
-    $('lgFn').textContent=fn;$('lgF').hidden=calMode!==2;$('lgB').hidden=calMode!==2;
-    if(calMode===0)return;
-    var t=todayIdx();
-    for(var i=WARM;i<N;i++){
-      var el=cells[i],f=calFriend.has(i),m=done.has(keyOf(i)),c=el.className.replace(/ ?\b(done|has-log|f|m)\b/g,'');
-      if(calMode===1){if(f)c+=' done'}
-      else{if(f)c+=' f';if(m)c+=' m'}
-      el.className=c;
-    }
-  }
-  $('cycBtn').addEventListener('click',function(){calMode=(calMode+1)%3;render()});
   function render(){
     var t=todayIdx(), wd=0, cd=0, all=0;
     done.forEach(function(k){var i=idxOfKey(k);if(i>=0&&i<N){all++;if(i<WARM)wd++;else cd++}});
@@ -643,7 +606,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
       el.setAttribute('aria-label',longLabel(i)+(done.has(kk)?', done':i<t?', missed':''));
       el.setAttribute('aria-pressed',done.has(kk)?'true':'false');
     }
-    syncCur();renderEx();paintCal();
+    syncCur();renderEx();
     monthEls.forEach(function(m){var n=0;for(var i=m.from;i<=m.to;i++)if(done.has(keyOf(i)))n++;m.c.textContent=n+' / '+(m.to-m.from+1)});
     // streaks run across the warm-up and the challenge
     var last=Math.min(t,N-1), cur=0, best=0, run=0;
@@ -942,7 +905,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     $('joinForm').hidden=inGroup;$('inviteBtn').hidden=!inGroup;$('leaveBtn').hidden=!inGroup;$('vs').hidden=false;$('boardNote').hidden=false;
     var box=$('people');box.textContent='';
     var vs=$('vs');
-    if(!inGroup){var wm0=calMode;calFriend=null;paintCal();if(wm0)render();vs.textContent='Track progress with friends. Join with a group code, or start a group and invite them.';ovRender([],'Join a group in Settings to compare stats here.');return}
+    if(!inGroup){vs.textContent='Track progress with friends. Join with a group code, or start a group and invite them.';ovRender([],'Join a group in Settings to compare stats here.');return}
     var t=todayIdx();
     var rows=[{id:uid||'me',me:true,name:G.name,has:function(i){return done.has(keyOf(i))}}];
     Object.keys(peers).forEach(function(id){
@@ -951,7 +914,6 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
       var b=peers[id].days;rows.push({id:id,me:false,name:peers[id].name,has:function(i){return b.charAt(i)==='1'}});
     });
     var full=rows.length>=2;
-    var fr=rows.filter(function(r){return !r.me})[0];calFriend=fr?{name:fr.name,has:fr.has}:null;var wm=calMode;paintCal();if(!calFriend&&wm)render();
     $('inviteBtn').hidden=full;$('leaveBtn').hidden=false;$('vs').hidden=full;$('boardNote').hidden=full;
     rows.forEach(function(r){r.a=analyze(r.has)});
     rows.sort(function(x,y){return y.a.all-x.a.all||y.a.cur-x.a.cur||(x.me?-1:1)});
