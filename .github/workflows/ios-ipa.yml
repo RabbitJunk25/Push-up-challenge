@@ -30,7 +30,7 @@ jobs:
           ruby -e "require 'xcodeproj'" 2>/dev/null || sudo gem install xcodeproj
           ruby ios-native/add_widget.rb
           SB=ios/App/App/Base.lproj/Main.storyboard
-          sed -i '' 's/customClass="CAPBridgeViewController" customModule="Capacitor" customModuleProvider="target"/customClass="ViewController" customModule="App" customModuleProvider="target"/' "$SB"
+          sed -i '' 's/customClass="CAPBridgeViewController" customModule="Capacitor"/customClass="ViewController" customModule="App" customModuleProvider="target"/' "$SB"
           grep -q 'customClass="ViewController"' "$SB" || { echo "storyboard not patched"; cat "$SB"; exit 1; }
       - name: App icon
         run: |
