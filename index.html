@@ -513,7 +513,11 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
       if(a&&a.logs)Object.keys(a.logs).forEach(function(k){if(KEYRE.test(k)){var l=cleanLog(a.logs[k]);if(l.length)logs[k]=l}});
     }catch(e){}
   }
-  function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({done:Array.from(done),logs:logs}))}catch(e){}}
+  function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({done:Array.from(done),logs:logs}))}catch(e){}nativeSet()}
+  /* iOS app only: share check-ins with the Home Screen widget (native plugin PushupSync) */
+  function ps(){return (window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.PushupSync)||null}
+  function nativeSet(){var p=ps();if(p)try{p.setDone({done:Array.from(done)}).catch(function(){})}catch(e){}}
+  function nativeSync(){var p=ps();if(!p)return;try{p.getDone().then(function(r){var ch=false;((r&&r.done)||[]).forEach(function(k){if(KEYRE.test(k)&&!done.has(k)){done.add(k);ch=true}});if(ch){persist();render()}else nativeSet()}).catch(function(){})}catch(e){}}
   function persist(k){saveLocal();pushProgress()}
 
   /* ---------- build calendar once: Dec 2026 (from the 16th) then Jan-Dec 2027 ---------- */
@@ -1030,11 +1034,11 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
   })();
 
   /* ---------- start ---------- */
-  build();loadLocal();render();
+  build();loadLocal();render();nativeSync();
   var lastT=todayIdx();
   function tick(){var t=todayIdx();if(t!==lastT){lastT=t;render()}}
   setInterval(tick,60000);
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){tick();nativeSync()}});
 
 })();
 </script>

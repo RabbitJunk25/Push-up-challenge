@@ -24,6 +24,14 @@ jobs:
           cp index.html config.js sw.js www/
       - name: Create iOS project
         run: npx cap add ios
+      - name: Add the native widget and sync plugin
+        run: |
+          set -e
+          ruby -e "require 'xcodeproj'" 2>/dev/null || sudo gem install xcodeproj
+          ruby ios-native/add_widget.rb
+          SB=ios/App/App/Base.lproj/Main.storyboard
+          sed -i '' 's/customClass="CAPBridgeViewController" customModule="Capacitor" customModuleProvider="target"/customClass="ViewController" customModule="App" customModuleProvider="target"/' "$SB"
+          grep -q 'customClass="ViewController"' "$SB" || { echo "storyboard not patched"; cat "$SB"; exit 1; }
       - name: App icon
         run: |
           set -e
@@ -38,6 +46,14 @@ jobs:
           xcodebuild $TARGET -scheme App -configuration Release -sdk iphoneos \
             -destination 'generic/platform=iOS' -derivedDataPath ../../build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Ad-hoc sign with entitlements (so re-signing tools keep the App Group)
+        continue-on-error: true
+        run: |
+          APP=build/Build/Products/Release-iphoneos/App.app
+          for f in "$APP"/Frameworks/*.framework; do codesign -f -s - "$f"; done
+          codesign -f -s - --entitlements ios/App/PushupWidget/PushupWidget.entitlements "$APP/PlugIns/PushupWidget.appex"
+          codesign -f -s - --entitlements ios/App/App/App.entitlements "$APP"
+          ls "$APP/PlugIns"
       - name: Package IPA
         run: |
           set -e
