@@ -51,6 +51,7 @@ button:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
 </style>
 <script>try{var ac=localStorage.getItem('pushups-accent');if(ac==='turquoise')ac='cyan';if(ac&&/^(blue|cyan|green|red|orange)$/.test(ac))document.documentElement.setAttribute('data-accent',ac)}catch(e){}
 try{if(localStorage.getItem('pushups-theme')==='light'){document.documentElement.setAttribute('data-theme','light');var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#ffffff'}}catch(e){}</script>
+
 </head>
 <body>
 <style>
@@ -233,7 +234,7 @@ html[data-theme="light"] .r3{--f:var(--warm-bg);--s:var(--purple-deep);--tx:var(
 </section>
 </div>
 </div>
-<nav class="tabs" role="tablist" aria-label="Pages"><button type="button" role="tab" id="tab0" aria-selected="true">Today</button><button type="button" role="tab" id="tab2" aria-selected="false">Overview</button><button type="button" role="tab" id="tab1" aria-selected="false">Calendar</button><button type="button" role="tab" id="tab3" aria-selected="false">Journal</button></nav>
+<nav class="tabs" role="tablist" aria-label="Pages"><button type="button" role="tab" id="tab0" aria-selected="true" aria-label="Today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8v8M17 8v8M4 10v4M20 10v4M7 12h10"/></svg></button><button type="button" role="tab" id="tab2" aria-selected="false" aria-label="Overview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></button><button type="button" role="tab" id="tab1" aria-selected="false" aria-label="Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button><button type="button" role="tab" id="tab3" aria-selected="false" aria-label="Journal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h10.5A2.5 2.5 0 0 1 19 6v14.5H8.5A2.5 2.5 0 0 1 6 18V3.5Z"/><path d="M6 18a2.5 2.5 0 0 1 2.5-2.5H19M10 8h5"/></svg></button></nav>
 <div class="pager" id="pager"><div class="page" id="pg0"><main>
 <style>
 .hero{background:var(--surface);border-radius:28px;padding:24px 20px 20px;box-shadow:var(--e1);display:flex;flex-direction:column;align-items:center;gap:20px}
@@ -1047,5 +1048,21 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
 
 })();
 </script>
+
+<style>
+/* floating bottom dock */
+.tabs{position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;width:calc(100% - 32px);max-width:420px;height:68px;padding:8px;gap:6px;align-items:center;border:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:28px;background:var(--surface);box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 1px rgba(var(--accent-rgb),.06)}
+html[data-theme="light"] .tabs{box-shadow:0 8px 24px rgba(60,30,120,.18)}
+.tabs button{flex:1;height:52px;padding:0;display:grid;place-items:center;border-radius:18px;border:2px solid transparent;color:var(--muted);transition:background .2s,border-color .2s,color .2s,transform .15s;-webkit-tap-highlight-color:transparent}
+.tabs button:active{transform:scale(.94)}
+.tabs button svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-selected="true"]{color:var(--purple);background:rgba(var(--accent-rgb),.16);border-color:var(--purple)}
+.tabs button::after{display:none}
+.page{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+.addfab{bottom:calc(96px + env(safe-area-inset-bottom))}
+.snack{bottom:calc(96px + env(safe-area-inset-bottom))}
+#pg3{padding-bottom:0}
+#pg3 main{padding-bottom:190px}
+</style>
 </body>
 </html>
