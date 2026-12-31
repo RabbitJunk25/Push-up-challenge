@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Challenge 27</title>
+<script>if(navigator.standalone)document.documentElement.classList.add('standalone')</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Challenge 27">
@@ -67,6 +68,10 @@ main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-rig
 </style>
 <style>
 html,body{height:100%}
+/* iPhone Home Screen app: with the see-through status bar, iOS 26 gives the app a screen that is one status bar too
+   short and leaves a strip at the bottom, unless the page is as tall as the screen (WebKit bug 301108). */
+@media (display-mode:standalone){html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top)))}}
+html.standalone{min-height:min(100lvh,calc(100% + env(safe-area-inset-top)))}
 body{display:flex;flex-direction:column;position:fixed;top:0;right:0;bottom:0;left:0;width:auto;height:auto;overflow:hidden;padding:0;min-height:0}
 .bar{position:relative;flex:none}
 .tabs{flex:none;display:flex;background:var(--tabbg);border-bottom:1px solid var(--line)}
