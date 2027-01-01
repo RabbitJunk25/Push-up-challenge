@@ -261,7 +261,7 @@ html[data-theme="light"] .r3{--f:var(--warm-bg);--s:var(--purple-deep);--tx:var(
 .stat b{display:block;font-size:26px;font-weight:700;color:var(--purple);font-variant-numeric:tabular-nums;line-height:1.1}
 .stat span{display:block;font-size:12px;color:var(--muted);margin-top:4px;letter-spacing:.3px}
 </style>
-<button class="pick ripple" id="pickCard" type="button"><span class="pk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8v8M17 8v8M4 10v4M20 10v4M7 12h10"/></svg></span><span class="pk-tx"><b>Select daily challenge</b><span id="pickSub">Choose today's exercises</span></span><span class="pk-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>
+<div class="pickwrap" id="pickWrap"><button class="pick ripple" id="pickCard" type="button" aria-expanded="false" aria-controls="pkDrop"><span class="pk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8v8M17 8v8M4 10v4M20 10v4M7 12h10"/></svg></span><span class="pk-tx"><b>Select daily challenge</b><span id="pickSub">Choose today's exercises</span></span><span class="pk-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button><div class="pk-drop" id="pkDrop"><div class="pk-in"><div class="pk-list" id="pkList" role="group" aria-label="Exercises"><button class="pk-row ripple" type="button" role="checkbox" aria-checked="false" data-id="treadmill"><span class="pk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="14" cy="4.5" r="1.7"/><path d="M13 8l-2.5 4 3 3-1.5 5M10.5 12 7.5 13M13 8l3.5 2.5L19 9M3 21h10"/></svg></span><b>Treadmill</b><span class="pk-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span></button><button class="pk-row ripple" type="button" role="checkbox" aria-checked="false" data-id="dumbbells"><span class="pk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8v8M17 8v8M4 10v4M20 10v4M7 12h10"/></svg></span><b>Dumbbells</b><span class="pk-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span></button><button class="pk-row ripple" type="button" role="checkbox" aria-checked="false" data-id="pushups"><span class="pk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="19" cy="8.5" r="1.6"/><path d="M3 16.5 16 12.5M16 12.5V19M3 16.5V19M2 21h20"/></svg></span><b>Push ups</b><span class="pk-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span></button><button class="pk-row ripple" type="button" role="checkbox" aria-checked="false" data-id="situps"><span class="pk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="6" r="1.7"/><path d="M8.5 8.5 12 13H6.5L4.5 19M12 13l5-4M3 21h18"/></svg></span><b>Sit ups</b><span class="pk-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span></button><button class="pk-row ripple" type="button" role="checkbox" aria-checked="false" data-id="squats"><span class="pk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="1.7"/><path d="M12 7.5V12M12 12l-4 2.5V20M12 12l4 2.5V20M7 9h10"/></svg></span><b>Squats</b><span class="pk-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span></button><button class="pk-row ripple" type="button" role="checkbox" aria-checked="false" data-id="aerobics"><span class="pk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="1.7"/><path d="M12 7.5v6.5M12 9.5 6 5.5M12 9.5l6-4M12 14l-4 6M12 14l4 6"/></svg></span><b>Aerobics</b><span class="pk-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span></button></div></div></div></div>
 <section class="hero" aria-label="Today">
   <div class="ring">
     <svg viewBox="0 0 200 200" aria-hidden="true">
@@ -469,15 +469,6 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
   <ul class="log" id="rBlocks"></ul>
   <div class="sec">RANKS</div>
   <ul class="log" id="rLadder"></ul>
-</div>
-<div class="sheet" id="psheet" role="dialog" aria-modal="true" aria-labelledby="pTitle" aria-hidden="true">
-  <div class="grab"></div>
-  <div class="sh-head">
-    <div><h2 id="pTitle">Daily challenge</h2><p>Pick one or more home exercises for today</p></div>
-    <button class="icon-btn ripple" id="pClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  </div>
-  <div class="pk-list" id="pkList"><button class="pk-row ripple" type="button" role="checkbox" aria-checked="false" data-id="treadmill"><span class="pk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="14" cy="4.5" r="1.7"/><path d="M13 8l-2.5 4 3 3-1.5 5M10.5 12 7.5 13M13 8l3.5 2.5L19 9M3 21h10"/></svg></span><b>Treadmill</b><span class="pk-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span></button><button class="pk-row ripple" type="button" role="checkbox" aria-checked="false" data-id="dumbbells"><span class="pk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8v8M17 8v8M4 10v4M20 10v4M7 12h10"/></svg></span><b>Dumbbells</b><span class="pk-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span></button><button class="pk-row ripple" type="button" role="checkbox" aria-checked="false" data-id="pushups"><span class="pk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="19" cy="8.5" r="1.6"/><path d="M3 16.5 16 12.5M16 12.5V19M3 16.5V19M2 21h20"/></svg></span><b>Push ups</b><span class="pk-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span></button><button class="pk-row ripple" type="button" role="checkbox" aria-checked="false" data-id="situps"><span class="pk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="6" r="1.7"/><path d="M8.5 8.5 12 13H6.5L4.5 19M12 13l5-4M3 21h18"/></svg></span><b>Sit ups</b><span class="pk-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span></button><button class="pk-row ripple" type="button" role="checkbox" aria-checked="false" data-id="squats"><span class="pk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="1.7"/><path d="M12 7.5V12M12 12l-4 2.5V20M12 12l4 2.5V20M7 9h10"/></svg></span><b>Squats</b><span class="pk-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span></button><button class="pk-row ripple" type="button" role="checkbox" aria-checked="false" data-id="aerobics"><span class="pk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="1.7"/><path d="M12 7.5v6.5M12 9.5 6 5.5M12 9.5l6-4M12 14l-4 6M12 14l4 6"/></svg></span><b>Aerobics</b><span class="pk-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span></button></div>
-  <button class="add-btn ripple pk-done" id="pDone" type="button">Done</button>
 </div>
 <div class="snack" id="snack" role="status" aria-live="polite"><span id="snackText"></span><button type="button" id="snackAct">UNDO</button></div>
 
@@ -763,7 +754,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     $('sheet').scrollTop=0;
   }
   function closeSheet(){
-    sheetIdx=null;rankOpen=false;pickOpen=false;$('psheet').classList.remove('open');$('psheet').setAttribute('aria-hidden','true');
+    sheetIdx=null;rankOpen=false;
     $('rsheet').classList.remove('open');$('rsheet').setAttribute('aria-hidden','true');
     $('sheet').classList.remove('open');$('sheet').setAttribute('aria-hidden','true');$('scrim').classList.remove('open');
     if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
@@ -796,10 +787,10 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     var l=picks[pickKey()]||[];
     Array.prototype.forEach.call(document.querySelectorAll('#pkList .pk-row'),function(b){b.setAttribute('aria-checked',l.indexOf(b.dataset.id)>=0?'true':'false')});
   }
-  function openPick(){pickOpen=true;renderPick();$('psheet').classList.add('open');$('psheet').setAttribute('aria-hidden','false');$('scrim').classList.add('open');$('psheet').scrollTop=0}
-  $('pickCard').addEventListener('click',openPick);
-  $('pClose').addEventListener('click',closeSheet);
-  $('pDone').addEventListener('click',closeSheet);
+  function setPick(on){pickOpen=on;$('pickWrap').classList.toggle('open',on);$('pickCard').setAttribute('aria-expanded',on?'true':'false')}
+  $('pickCard').addEventListener('click',function(){setPick(!pickOpen)});
+  document.addEventListener('click',function(e){if(pickOpen&&!e.target.closest('#pickWrap'))setPick(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&pickOpen)setPick(false)});
   $('pkList').addEventListener('click',function(e){
     var b=e.target.closest('.pk-row');if(!b)return;
     var k=pickKey(),l=(picks[k]||[]).slice(),i=l.indexOf(b.dataset.id);
@@ -812,7 +803,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
   (function(){var tmr;function fix(){clearTimeout(tmr);var d=document.body;d.style.bottom='1px';tmr=setTimeout(function(){d.style.bottom='0';window.scrollTo(0,0)},60)}
     window.addEventListener('pageshow',fix);window.addEventListener('resize',fix);window.addEventListener('orientationchange',fix);
     document.addEventListener('visibilitychange',function(){if(!document.hidden)fix()})})();
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(sheetIdx!==null||rankOpen||pickOpen))closeSheet()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(sheetIdx!==null||rankOpen))closeSheet()});
   $('shDone').addEventListener('click',function(){var i=sheetIdx;if(i===null)return;setDay(i,!done.has(keyOf(i)),true)});
   $('shLog').addEventListener('click',function(e){
     var b=e.target.closest('button[data-n]');if(!b||sheetIdx===null)return;
@@ -1137,6 +1128,18 @@ html[data-theme="light"] .tabs button[aria-selected="true"]{color:var(--purple)}
 .pk-row[aria-checked="true"] .pk-box{background:var(--purple);border-color:var(--purple)}
 .pk-row[aria-checked="true"] .pk-box svg{opacity:1}
 .pk-done{width:100%;margin-top:16px}
+</style>
+<style>
+/* daily challenge drop-down */
+.pickwrap{background:var(--surface);border-radius:20px;box-shadow:var(--e1)}
+.pickwrap .pick{background:none;box-shadow:none;border-radius:20px}
+.pickwrap .pk-go svg{transition:transform .3s cubic-bezier(.2,0,0,1)}
+.pickwrap.open .pk-go svg{transform:rotate(90deg)}
+.pk-drop{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.2,0,0,1),visibility 0s .3s;visibility:hidden}
+.pickwrap.open .pk-drop{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .3s cubic-bezier(.2,0,0,1),visibility 0s}
+.pk-in{overflow:hidden;min-height:0}
+.pk-in .pk-list{padding:0 12px 12px}
+@media (prefers-reduced-motion:reduce){.pk-drop,.pickwrap .pk-go svg{transition:none}}
 </style>
 </body>
 </html>
