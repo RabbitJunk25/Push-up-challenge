@@ -8,7 +8,7 @@ private let gray = Color(red: 0.922, green: 0.922, blue: 0.961).opacity(0.6)
 
 struct CheckInIntent: AppIntent {
     static var title: LocalizedStringResource = "Check in"
-    static var description = IntentDescription("Mark today's push-ups as done.")
+    static var description = IntentDescription("Mark today's challenge as done.")
 
     func perform() async throws -> some IntentResult {
         var days = Shared.done()
@@ -158,7 +158,7 @@ struct PushupWidget: Widget {
                 .containerBackground(bg, for: .widget)
         }
         .configurationDisplayName("Challenge 27")
-        .description("This month's push-up check-ins and a button to check in today.")
+        .description("This month's check-ins and a button to check in today.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }

@@ -212,7 +212,7 @@ html[data-theme="light"] .r3{--f:var(--warm-bg);--s:var(--purple-deep);--tx:var(
 .cur .ctitle{font-size:18px;font-weight:500;padding:16px 18px 0}
 </style>
 <header class="bar">
-  <div><h1>Challenge 27</h1><small id="sub">20 a day · 2027</small></div>
+  <div><h1>Challenge 27</h1><small id="sub">Daily exercise · 2027</small></div>
   <div class="acts">
     <button class="rank ripple" id="rankBtn" type="button" aria-label="View rank"></button>
     <button class="gear ripple" id="gearBtn" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -276,7 +276,7 @@ html[data-theme="light"] .r3{--f:var(--warm-bg);--s:var(--purple-deep);--tx:var(
 <section class="stats" aria-label="Stats">
   <div class="stat"><b id="sStreak">0</b><span>Current streak</span></div>
   <div class="stat"><b id="sBest">0</b><span>Best streak</span></div>
-  <div class="stat"><b id="sTotal">0</b><span>Push-ups done</span></div>
+  <div class="stat"><b id="sTotal">0</b><span>Days done</span></div>
 </section>
 <section class="cprog" aria-label="Challenge progress"><div class="cp-top"><b>Challenge progress</b><span id="cpPct">0%</span></div><div class="cp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="cpBar"><i id="cpFill"></i></div><p id="cpSub"></p></section>
 <style>
@@ -447,7 +447,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     <button class="icon-btn ripple" id="shClose" type="button" aria-label="Close journal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <button class="goal ripple" id="shDone" type="button" role="switch" aria-checked="false">
-    <span><b>20 push-ups</b><span class="s" id="shGoalSub">Daily goal</span></span><span class="sw"></span>
+    <span><b>Daily challenge</b><span class="s" id="shGoalSub">Daily goal</span></span><span class="sw"></span>
   </button>
   <div class="sec">OTHER EXERCISES <span id="shCount"></span></div>
   <ul class="log" id="shLog"></ul>
@@ -629,7 +629,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     var s=last;
     if(s>=0&&s===t&&!done.has(keyOf(s)))s--;
     while(s>=0&&done.has(keyOf(s))){cur++;s--}
-    $('sStreak').textContent=cur;$('sBest').textContent=best;$('sTotal').textContent=(all*PER).toLocaleString('en-US');
+    $('sStreak').textContent=cur;$('sBest').textContent=best;$('sTotal').textContent=all;
     var rk=blockInfo(), rb=$('rankBtn');
     if(rb.dataset.r!==''+rk.rank){rb.dataset.r=rk.rank;rb.innerHTML=badge(rk.rank);rb.setAttribute('aria-label','Rank '+RANKS[rk.rank]+', view progress')}
     if(rankOpen)renderRank(rk);
@@ -652,21 +652,21 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
       $('todayTitle').textContent='Warm-up starts 16 December';
       $('todaySub').textContent=plural(n,'day')+' to go.';
       mark.innerHTML=PLUS+'<span>Starts in '+plural(n,'day')+'</span>';mark.disabled=true;
-      $('sub').textContent='20 a day · warm-up starts in '+plural(n,'day');
+      $('sub').textContent='Daily exercise · warm-up starts in '+plural(n,'day');
     }else if(t>=N){
       ph.textContent='COMPLETE';ph.classList.remove('w');
       $('todayTitle').textContent=cd===CHAL?'Perfect year':'Challenge complete';
-      $('todaySub').textContent=cd+' of '+CHAL+' days · '+(all*PER).toLocaleString('en-US')+' push-ups in total';
+      $('todaySub').textContent=cd+' of '+CHAL+' days · '+plural(all,'day')+' completed';
       mark.innerHTML=CHECK+'<span>2027 finished</span>';mark.disabled=true;
-      $('sub').textContent='20 a day · challenge complete';
+      $('sub').textContent='Daily exercise · challenge complete';
     }else{
       var isDone=done.has(keyOf(t));
       ph.textContent=inWarm?'WARM-UP':'CHALLENGE';
       $('todayTitle').textContent=longLabel(t);
       $('todaySub').textContent=inWarm?phaseText(t)+' · challenge starts in '+plural(WARM-t,'day'):phaseText(t)+' · '+(N-1-t)+' to go';
-      $('sub').textContent='20 a day · '+phaseText(t).toLowerCase();
-      if(isDone){mark.classList.add('done');mark.innerHTML=CHECK+'<span>20 push-ups done</span>';und.hidden=false}
-      else mark.innerHTML=PLUS+'<span>Mark 20 push-ups done</span>';
+      $('sub').textContent='Daily exercise · '+phaseText(t).toLowerCase();
+      if(isDone){mark.classList.add('done');mark.innerHTML=CHECK+'<span>Daily challenge complete</span>';und.hidden=false}
+      else mark.innerHTML=PLUS+'<span>Daily challenge complete</span>';
     }
   }
 
@@ -822,7 +822,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     var i180=drawIcon(180);
     $('touch-icon').href=i180;
     var fav=document.createElement('link');fav.rel='icon';fav.type='image/png';fav.href=i180;document.head.appendChild(fav);
-    var mf={name:'Challenge 27',short_name:'Challenge 27',description:'20 push-ups a day for 2027',start_url:location.href.split('#')[0],scope:location.href.split('#')[0].replace(/[^\/]*$/,''),display:'standalone',background_color:'#000000',theme_color:'#000000',
+    var mf={name:'Challenge 27',short_name:'Challenge 27',description:'Daily exercise tracker for 2027',start_url:location.href.split('#')[0],scope:location.href.split('#')[0].replace(/[^\/]*$/,''),display:'standalone',background_color:'#000000',theme_color:'#000000',
       icons:[{src:drawIcon(192),sizes:'192x192',type:'image/png',purpose:'any'},{src:drawIcon(512),sizes:'512x512',type:'image/png',purpose:'any'}]};
     var ml=document.createElement('link');ml.rel='manifest';ml.href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}));document.head.appendChild(ml);
   }catch(e){}
@@ -865,7 +865,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
       var mini=document.createElement('div');mini.className='pmini';mini.innerHTML=badge(r.a.rank);top.appendChild(mini);
       card.appendChild(top);
       var st=document.createElement('div');st.className='pstats';
-      [[r.a.cur,'Streak'],[r.a.best,'Best streak'],[(r.a.all*PER).toLocaleString('en-US'),'Push-ups']].forEach(function(x){
+      [[r.a.cur,'Streak'],[r.a.best,'Best streak'],[r.a.all,'Days done']].forEach(function(x){
         var d=document.createElement('div'),bb=document.createElement('b');bb.textContent=x[0];d.appendChild(bb);d.appendChild(document.createTextNode(x[1]));st.appendChild(d);
       });
       card.appendChild(st);box.appendChild(card);
@@ -950,7 +950,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
       var pb=document.createElement('div');pb.className='pb';pb.style.marginTop='12px';
       var f=document.createElement('i');f.style.width=(r.a.elapsed?Math.round(100*r.a.all/r.a.elapsed):0)+'%';pb.appendChild(f);card.appendChild(pb);
       var st=document.createElement('div');st.className='pstats';
-      [[r.a.cur,'Streak'],[r.a.best,'Best streak'],[(r.a.all*PER).toLocaleString('en-US'),'Push-ups']].forEach(function(x){
+      [[r.a.cur,'Streak'],[r.a.best,'Best streak'],[r.a.all,'Days done']].forEach(function(x){
         var d=document.createElement('div'),bb=document.createElement('b');bb.textContent=x[0];d.appendChild(bb);d.appendChild(document.createTextNode(x[1]));st.appendChild(d);
       });
       card.appendChild(st);card.appendChild(heatEl(r.has,t));
@@ -967,7 +967,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
   $('joinForm').addEventListener('submit',function(e){e.preventDefault();join($('jName').value,$('jCode').value)});
   $('newBtn').addEventListener('click',function(){var n=$('jName').value.trim();if(!n){$('jName').focus();return}join(n,randCode())});
   $('inviteBtn').addEventListener('click',function(){
-    var link=inviteLink(),msg='Join my push-up challenge group';
+    var link=inviteLink(),msg='Join my Challenge 27 group';
     if(navigator.share){navigator.share({title:'Challenge 27',text:msg,url:link}).catch(function(){})}
     else if(navigator.clipboard){navigator.clipboard.writeText(link).then(function(){snack('Invite link copied')},function(){note(link)})}
     else note(link);
