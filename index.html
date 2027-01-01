@@ -450,7 +450,9 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
   <button class="goal ripple" id="shDone" type="button" role="switch" aria-checked="false">
     <span><b>Daily challenge</b><span class="s" id="shGoalSub">Daily goal</span></span><span class="sw"></span>
   </button>
-  <div class="sec">OTHER EXERCISES <span id="shCount"></span></div>
+  <div class="sec" id="shPickSec" style="display:none">EXERCISES <span id="shPickCount"></span></div>
+  <ul class="log" id="shPicks" style="display:none"></ul>
+  <div class="sec" id="shOthSec">OTHER EXERCISES <span id="shCount"></span></div>
   <ul class="log" id="shLog"></ul>
   <form class="add" id="shForm" autocomplete="off">
     <div class="fld"><input id="exName" maxlength="60" required placeholder=" " enterkeyhint="next"><label for="exName">Exercise (e.g. Running)</label></div>
@@ -730,8 +732,21 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     rankOpen=true;renderRank(blockInfo());
     $('rsheet').classList.add('open');$('rsheet').setAttribute('aria-hidden','false');$('scrim').classList.add('open');$('rsheet').scrollTop=0;
   }
+  var sheetMode='';
   function renderSheet(){
-    var i=sheetIdx,k=keyOf(i),on=done.has(k),list=logs[k]||[];
+    var i=sheetIdx,k=keyOf(i),on=done.has(k),list=logs[k]||[],ov=sheetMode==='ov';
+    ['shPickSec','shPicks'].forEach(function(id){$(id).style.display=ov?'':'none'});
+    ['shOthSec','shLog','shForm'].forEach(function(id){$(id).style.display=ov?'none':''});
+    if(ov){
+      var ids=cleanPicks(picks[k]),pl=$('shPicks');pl.textContent='';
+      $('shPickCount').textContent=ids.length?plural(ids.length,'exercise'):'';
+      if(!ids.length){var e0=document.createElement('li');e0.className='empty';e0.style.background='none';e0.style.padding='4px 2px';e0.textContent='No exercises were selected for this day.';pl.appendChild(e0)}
+      PICKS.filter(function(x){return ids.indexOf(x[0])>=0}).forEach(function(x){
+        var li=document.createElement('li'),ic=document.createElement('span'),b=document.createElement('b'),src=document.querySelector('#pkList .pk-row[data-id="'+x[0]+'"] .pk-ic');
+        ic.className='pk-ic';ic.style.width=ic.style.height='40px';if(src)ic.innerHTML=src.innerHTML;
+        b.textContent=x[1];b.style.fontWeight='500';li.style.padding='8px 14px 8px 8px';li.appendChild(ic);li.appendChild(b);pl.appendChild(li);
+      });
+    }
     $('shTitle').textContent=longLabel(i);
     $('shSub').textContent=phaseText(i);
     $('shDone').setAttribute('aria-checked',on?'true':'false');
@@ -748,8 +763,8 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
       li.appendChild(t);li.appendChild(x);ul.appendChild(li);
     });
   }
-  function openSheet(i){
-    sheetIdx=i;renderSheet();
+  function openSheet(i,mode){
+    sheetIdx=i;sheetMode=mode||'';renderSheet();
     $('sheet').classList.add('open');$('sheet').setAttribute('aria-hidden','false');$('scrim').classList.add('open');
     $('sheet').scrollTop=0;
   }
@@ -767,7 +782,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
   $('curMonth').addEventListener('click',function(e){
     var b=e.target.closest('.day');if(!b||b.disabled)return;
     var i=+b.dataset.i;if(i>todayIdx())return;
-    openSheet(i);
+    openSheet(i,'ov');
   });
   $('addEx').addEventListener('click',function(){openSheet(Math.max(0,Math.min(N-1,todayIdx())));setTimeout(function(){var f=$('exName');if(f)f.focus()},350)});
   $('exMore').addEventListener('click',function(){exAll=!exAll;renderEx()});
