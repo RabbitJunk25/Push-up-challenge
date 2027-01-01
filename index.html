@@ -743,7 +743,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
       PICKS.filter(function(x){return pm[x[0]]>0}).forEach(function(x){
         var li=document.createElement('li'),ic=document.createElement('span'),b=document.createElement('b'),src=document.querySelector('#pkList .pk-row[data-id="'+x[0]+'"] .pk-ic');
         ic.className='pk-ic';ic.style.width=ic.style.height='40px';if(src)ic.innerHTML=src.innerHTML;
-        b.textContent=x[1];b.style.fontWeight='500';b.style.flex='1';var rp=document.createElement('span');rp.textContent=reps(pm[x[0]]);rp.style.cssText='color:var(--purple);font-weight:600;font-size:14px';li.style.padding='8px 14px 8px 8px';li.appendChild(ic);li.appendChild(b);li.appendChild(rp);pl.appendChild(li);
+        b.textContent=x[1];b.style.fontWeight='500';b.style.flex='1';var rp=document.createElement('span');rp.textContent=reps(pm[x[0]],x[0]);rp.style.cssText='color:var(--purple);font-weight:600;font-size:14px';li.style.padding='8px 14px 8px 8px';li.appendChild(ic);li.appendChild(b);li.appendChild(rp);pl.appendChild(li);
       });
     }
     $('shTitle').textContent=longLabel(i);
@@ -798,7 +798,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
   /* ---------- daily challenge picker ---------- */
   function cleanPicks(l){var o={};if(Array.isArray(l))PICKS.forEach(function(x){if(l.indexOf(x[0])>=0)o[x[0]]=1});else if(l&&typeof l==='object')PICKS.forEach(function(x){var n=Math.floor(+l[x[0]]);if(n>0)o[x[0]]=Math.min(n,9999)});return o}
   function pickKey(){return keyOf(todayIdx())}
-  function reps(n){return n+(n===1?' rep':' reps')}
+  function reps(n,id){var u=(id==='treadmill'||id==='aerobics')?'min':'rep';return n+' '+u+(n===1?'':'s')}
   function pickNames(){var l=picks[pickKey()]||{};return PICKS.filter(function(x){return l[x[0]]>0}).map(function(x){return x[1]+' \u00d7'+l[x[0]]})}
   function renderPick(){
     var n=pickNames(),c=$('pickCard');if(!c)return;
