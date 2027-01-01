@@ -234,7 +234,7 @@ html[data-theme="light"] .r3{--f:var(--warm-bg);--s:var(--purple-deep);--tx:var(
 </section>
 </div>
 </div>
-<nav class="tabs" role="tablist" aria-label="Pages"><div class="cut"><div class="blur"></div><div class="tint"></div></div><div class="drop" id="tabdrop"><div class="lens"></div></div><button type="button" role="tab" id="tab0" aria-selected="true" aria-label="Today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8v8M17 8v8M4 10v4M20 10v4M7 12h10"/></svg><span>Today</span></button><button type="button" role="tab" id="tab2" aria-selected="false" aria-label="Overview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>Overview</span></button><button type="button" role="tab" id="tab1" aria-selected="false" aria-label="Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></button><button type="button" role="tab" id="tab3" aria-selected="false" aria-label="Journal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h10.5A2.5 2.5 0 0 1 19 6v14.5H8.5A2.5 2.5 0 0 1 6 18V3.5Z"/><path d="M6 18a2.5 2.5 0 0 1 2.5-2.5H19M10 8h5"/></svg><span>Journal</span></button></nav>
+<nav class="tabs" role="tablist" aria-label="Pages"><div class="cut"><div class="blur"></div><div class="tint"></div></div><div class="drop" id="tabdrop"><div class="lens"></div></div><button type="button" role="tab" id="tab0" aria-selected="true" aria-label="Today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8v8M17 8v8M4 10v4M20 10v4M7 12h10"/></svg><span>Today</span></button><button type="button" role="tab" id="tab2" aria-selected="false" aria-label="Overview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>Overview</span></button><button type="button" role="tab" id="tab1" aria-selected="false" aria-label="Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></button><button type="button" role="tab" id="tab3" aria-selected="false" aria-label="Stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-5"/></svg><span>Stats</span></button></nav>
 <div class="pager" id="pager"><div class="page" id="pg0"><main>
 <style>
 .hero{background:var(--surface);border-radius:28px;padding:24px 20px 20px;box-shadow:var(--e1);display:flex;flex-direction:column;align-items:center;gap:20px}
@@ -437,7 +437,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
 </main></div>
 <div class="page" id="pg2"><main><section class="curm" id="curMonth" aria-label="This month"></section><section class="board" id="ovBoard" aria-label="Friends stats" hidden><div class="bhead"><h2>Friends</h2></div><div class="people" id="ovPeople"></div><p class="ovnote" id="ovNote"></p></section></main></div>
 <div class="page" id="pg1"><main><div class="legend" aria-hidden="true"><span><i class="ld"></i>Done</span><span><i class="ld lm"></i>Missed</span><span><i class="ld lt"></i>Today</span></div><section class="months" id="months" aria-label="Year view"></section></main></div>
-<div class="page" id="pg3"><main><section class="exc" id="exCard" aria-label="Other exercises"><div class="cp-top"><b>Other exercises</b><span id="exTot"></span></div><div id="exList" class="exlist"></div><button type="button" class="text-btn ripple exmore" id="exMore" hidden></button></section></main><div class="addwrap"><button type="button" class="addfab ripple" id="addEx" aria-label="Add an exercise for today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
+<div class="page" id="pg3"><main><section class="stgrid" id="stGrid" aria-label="Total per exercise"></section><section class="exc" id="exCard" aria-label="Other exercises"><div class="cp-top"><b>Other exercises</b><span id="exTot"></span></div><div id="exList" class="exlist"></div><button type="button" class="text-btn ripple exmore" id="exMore" hidden></button></section></main><div class="addwrap"><button type="button" class="addfab ripple" id="addEx" aria-label="Add an exercise for today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
 </div>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" aria-hidden="true">
@@ -615,7 +615,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
   /* ---------- render ---------- */
   var CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var PLUS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-  function render(){try{renderPick()}catch(e){}
+  function render(){try{renderPick();renderStats()}catch(e){}
     var t=todayIdx(), wd=0, cd=0, all=0;
     done.forEach(function(k){var i=idxOfKey(k);if(i>=0&&i<N){all++;if(i<WARM)wd++;else cd++}});
     for(var i=0;i<N;i++){
@@ -800,6 +800,20 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
   function pickKey(){return keyOf(todayIdx())}
   function reps(n,id){var u=(id==='treadmill'||id==='aerobics')?'min':'rep';return n+' '+u+(n===1?'':'s')}
   function pickNames(){var l=picks[pickKey()]||{};return PICKS.filter(function(x){return l[x[0]]>0}).map(function(x){return x[1]+' \u00d7'+l[x[0]]})}
+  function renderStats(){
+    var g=$('stGrid');if(!g)return;
+    var tot={},days={};
+    Object.keys(picks).forEach(function(k){var l=picks[k];Object.keys(l).forEach(function(id){tot[id]=(tot[id]||0)+l[id];days[id]=(days[id]||0)+1})});
+    g.textContent='';
+    PICKS.forEach(function(x){
+      var id=x[0],mins=(id==='treadmill'||id==='aerobics'),c=document.createElement('article');c.className='stc';
+      var ic=document.createElement('span'),src=document.querySelector('#pkList .pk-row[data-id="'+id+'"] .pk-ic');ic.className='pk-ic';if(src)ic.innerHTML=src.innerHTML;
+      var nm=document.createElement('span');nm.className='stn';nm.textContent=x[1];
+      var n=document.createElement('b');n.className='stv';n.textContent=(tot[id]||0).toLocaleString('en-US');
+      var u=document.createElement('span');u.className='stu';u.textContent='total '+(mins?'mins':'reps')+(days[id]?' \u00b7 '+plural(days[id],'day'):'');
+      c.appendChild(ic);c.appendChild(nm);c.appendChild(n);c.appendChild(u);g.appendChild(c);
+    });
+  }
   function renderPick(){
     var n=pickNames(),c=$('pickCard');if(!c)return;
     $('pickSub').textContent=n.length?n.join(' \u00b7 '):"Choose today's exercises";
@@ -1201,6 +1215,16 @@ html[data-theme="light"] .tabs button[aria-selected="true"]{color:var(--purple)}
 #sheet.float .grab{display:none}
 #sheet.float .sh-head{padding-top:4px}
 @media (prefers-reduced-motion:reduce){#sheet.float,#sheet.float.open{transition:none}}
+</style>
+<style>
+/* stats page: total per exercise */
+.stgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stc{background:var(--surface);border-radius:20px;box-shadow:var(--e1);padding:14px;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.stc .pk-ic{width:40px;height:40px;border-radius:13px}
+.stc .pk-ic svg{width:24px;height:24px}
+.stn{margin-top:12px;font-size:14px;color:var(--muted)}
+.stv{font-size:32px;font-weight:600;line-height:1.15;margin-top:2px;color:var(--text);font-variant-numeric:tabular-nums}
+.stu{font-size:12px;color:var(--muted);margin-top:2px}
 </style>
 </body>
 </html>
