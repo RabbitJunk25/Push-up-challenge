@@ -764,6 +764,11 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
   }
   function openSheet(i,mode){
     sheetIdx=i;sheetMode=mode||'';renderSheet();
+    var fl=sheetMode==='ov',sh=$('sheet');sh.classList.toggle('float',fl);
+    if(fl){
+      var cm=$('curMonth').getBoundingClientRect(),h=sh.offsetHeight,vh=window.innerHeight,c=cm.top+cm.height/2;
+      c=Math.max(84+h/2,Math.min(vh-112-h/2,c));sh.style.setProperty('--fy',Math.round(c)+'px');
+    }
     $('sheet').classList.add('open');$('sheet').setAttribute('aria-hidden','false');$('scrim').classList.add('open');
     $('sheet').scrollTop=0;
   }
@@ -1184,6 +1189,14 @@ html[data-theme="light"] .tabs button[aria-selected="true"]{color:var(--purple)}
 .pk-n{width:48px;height:36px;border:0;background:none;color:var(--text);font:600 17px/1 inherit;font-family:inherit;text-align:center;padding:0;border-radius:10px;-moz-appearance:textfield}
 .pk-n:focus{outline:2px solid var(--purple);outline-offset:-2px}
 .pk-row:not(.on) .pk-n{color:var(--muted)}
+</style>
+<style>
+/* Overview day menu: a floating card that fades in over the month card */
+#sheet.float{left:50%;right:auto;bottom:auto;top:var(--fy,50%);width:calc(100% - 32px);max-width:360px;max-height:calc(100% - 200px);border-radius:24px;transform:translate(-50%,-50%);opacity:0;padding-bottom:20px;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 1px var(--line);transition:opacity .25s ease,visibility 0s .25s}
+#sheet.float.open{opacity:1;transform:translate(-50%,-50%);transition:opacity .25s ease,visibility 0s}
+#sheet.float .grab{display:none}
+#sheet.float .sh-head{padding-top:4px}
+@media (prefers-reduced-motion:reduce){#sheet.float,#sheet.float.open{transition:none}}
 </style>
 </body>
 </html>
