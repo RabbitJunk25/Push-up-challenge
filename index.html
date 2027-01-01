@@ -273,6 +273,7 @@ html[data-theme="light"] .r3{--f:var(--warm-bg);--s:var(--purple-deep);--tx:var(
   <button class="fab ripple" id="mark" type="button"></button>
   <button class="text-btn ripple" id="undo" type="button" hidden>Undo today</button>
 </section>
+<button class="pick ripple" id="pickCard" type="button"><span class="pk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8v8M17 8v8M4 10v4M20 10v4M7 12h10"/></svg></span><span class="pk-tx"><b>Select daily challenge</b><span id="pickSub">Choose today's exercises</span></span><span class="pk-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>
 <section class="stats" aria-label="Stats">
   <div class="stat"><b id="sStreak">0</b><span>Current streak</span></div>
   <div class="stat"><b id="sBest">0</b><span>Best streak</span></div>
@@ -469,6 +470,15 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
   <div class="sec">RANKS</div>
   <ul class="log" id="rLadder"></ul>
 </div>
+<div class="sheet" id="psheet" role="dialog" aria-modal="true" aria-labelledby="pTitle" aria-hidden="true">
+  <div class="grab"></div>
+  <div class="sh-head">
+    <div><h2 id="pTitle">Daily challenge</h2><p>Pick one or more home exercises for today</p></div>
+    <button class="icon-btn ripple" id="pClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="pk-list" id="pkList"><button class="pk-row ripple" type="button" role="checkbox" aria-checked="false" data-id="treadmill"><span class="pk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="14" cy="4.5" r="1.7"/><path d="M13 8l-2.5 4 3 3-1.5 5M10.5 12 7.5 13M13 8l3.5 2.5L19 9M3 21h10"/></svg></span><b>Treadmill</b><span class="pk-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span></button><button class="pk-row ripple" type="button" role="checkbox" aria-checked="false" data-id="dumbbells"><span class="pk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8v8M17 8v8M4 10v4M20 10v4M7 12h10"/></svg></span><b>Dumbbells</b><span class="pk-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span></button><button class="pk-row ripple" type="button" role="checkbox" aria-checked="false" data-id="pushups"><span class="pk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="19" cy="8.5" r="1.6"/><path d="M3 16.5 16 12.5M16 12.5V19M3 16.5V19M2 21h20"/></svg></span><b>Push ups</b><span class="pk-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span></button><button class="pk-row ripple" type="button" role="checkbox" aria-checked="false" data-id="situps"><span class="pk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="6" r="1.7"/><path d="M8.5 8.5 12 13H6.5L4.5 19M12 13l5-4M3 21h18"/></svg></span><b>Sit ups</b><span class="pk-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span></button><button class="pk-row ripple" type="button" role="checkbox" aria-checked="false" data-id="squats"><span class="pk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="1.7"/><path d="M12 7.5V12M12 12l-4 2.5V20M12 12l4 2.5V20M7 9h10"/></svg></span><b>Squats</b><span class="pk-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span></button><button class="pk-row ripple" type="button" role="checkbox" aria-checked="false" data-id="aerobics"><span class="pk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="1.7"/><path d="M12 7.5v6.5M12 9.5 6 5.5M12 9.5l6-4M12 14l-4 6M12 14l4 6"/></svg></span><b>Aerobics</b><span class="pk-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span></button></div>
+  <button class="add-btn ripple pk-done" id="pDone" type="button">Done</button>
+</div>
 <div class="snack" id="snack" role="status" aria-live="polite"><span id="snackText"></span><button type="button" id="snackAct">UNDO</button></div>
 
 <script src="config.js"></script>
@@ -477,7 +487,8 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
   /* Index 0 is 16 Dec 2026. Indexes 0-15 are the warm-up, 16-380 are the 365 challenge days of 2027. */
   var DAY=864e5, START=Date.UTC(2026,11,16), WARM=16, CHAL=365, N=WARM+CHAL, PER=20, CIRC=552.92;
   var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
-  var done=new Set(), logs={}, cells={}, cells2={}, monthEls=[], curKey=null, curCnt=null, curRange=null;
+  var PICKS=[['treadmill','Treadmill'],['dumbbells','Dumbbells'],['pushups','Push ups'],['situps','Sit ups'],['squats','Squats'],['aerobics','Aerobics']];
+  var done=new Set(), logs={}, picks={}, pickOpen=false, cells={}, cells2={}, monthEls=[], curKey=null, curCnt=null, curRange=null;
   function cleanLog(a){
     if(!Array.isArray(a))return [];
     return a.slice(0,40).filter(function(e){return e&&typeof e.n==='string'&&e.n.trim()}).map(function(e){return {n:e.n.slice(0,60),d:typeof e.d==='string'?e.d.slice(0,80):''}});
@@ -516,10 +527,11 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
       var a=JSON.parse(localStorage.getItem(LS)||'[]');
       var dn=Array.isArray(a)?a:(a&&a.done)||[];
       dn.forEach(function(k){if(KEYRE.test(k))done.add(k)});
+      if(a&&a.picks)Object.keys(a.picks).forEach(function(k){if(KEYRE.test(k)){var l=cleanPicks(a.picks[k]);if(l.length)picks[k]=l}});
       if(a&&a.logs)Object.keys(a.logs).forEach(function(k){if(KEYRE.test(k)){var l=cleanLog(a.logs[k]);if(l.length)logs[k]=l}});
     }catch(e){}
   }
-  function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({done:Array.from(done),logs:logs}))}catch(e){}nativeSet()}
+  function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({done:Array.from(done),logs:logs,picks:picks}))}catch(e){}nativeSet()}
   /* iOS app only: share check-ins with the Home Screen widget (native plugin PushupSync) */
   function ps(){return (window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.PushupSync)||null}
   function nativeSet(){var p=ps();if(p)try{p.setDone({done:Array.from(done)}).catch(function(){})}catch(e){}}
@@ -611,7 +623,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
   /* ---------- render ---------- */
   var CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var PLUS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-  function render(){
+  function render(){try{renderPick()}catch(e){}
     var t=todayIdx(), wd=0, cd=0, all=0;
     done.forEach(function(k){var i=idxOfKey(k);if(i>=0&&i<N){all++;if(i<WARM)wd++;else cd++}});
     for(var i=0;i<N;i++){
@@ -751,7 +763,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     $('sheet').scrollTop=0;
   }
   function closeSheet(){
-    sheetIdx=null;rankOpen=false;
+    sheetIdx=null;rankOpen=false;pickOpen=false;$('psheet').classList.remove('open');$('psheet').setAttribute('aria-hidden','true');
     $('rsheet').classList.remove('open');$('rsheet').setAttribute('aria-hidden','true');
     $('sheet').classList.remove('open');$('sheet').setAttribute('aria-hidden','true');$('scrim').classList.remove('open');
     if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
@@ -772,12 +784,35 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
   $('shClose').addEventListener('click',closeSheet);
   $('rClose').addEventListener('click',closeSheet);
   $('rankBtn').addEventListener('click',openRank);
+
+  /* ---------- daily challenge picker ---------- */
+  function cleanPicks(l){var o=[];if(Array.isArray(l))PICKS.forEach(function(x){if(l.indexOf(x[0])>=0)o.push(x[0])});return o}
+  function pickKey(){return keyOf(todayIdx())}
+  function pickNames(){var l=picks[pickKey()]||[];return PICKS.filter(function(x){return l.indexOf(x[0])>=0}).map(function(x){return x[1]})}
+  function renderPick(){
+    var n=pickNames(),c=$('pickCard');if(!c)return;
+    $('pickSub').textContent=n.length?n.join(' · '):"Choose today's exercises";
+    c.classList.toggle('has',n.length>0);
+    var l=picks[pickKey()]||[];
+    Array.prototype.forEach.call(document.querySelectorAll('#pkList .pk-row'),function(b){b.setAttribute('aria-checked',l.indexOf(b.dataset.id)>=0?'true':'false')});
+  }
+  function openPick(){pickOpen=true;renderPick();$('psheet').classList.add('open');$('psheet').setAttribute('aria-hidden','false');$('scrim').classList.add('open');$('psheet').scrollTop=0}
+  $('pickCard').addEventListener('click',openPick);
+  $('pClose').addEventListener('click',closeSheet);
+  $('pDone').addEventListener('click',closeSheet);
+  $('pkList').addEventListener('click',function(e){
+    var b=e.target.closest('.pk-row');if(!b)return;
+    var k=pickKey(),l=(picks[k]||[]).slice(),i=l.indexOf(b.dataset.id);
+    if(i>=0)l.splice(i,1);else l.push(b.dataset.id);
+    l=cleanPicks(l);if(l.length)picks[k]=l;else delete picks[k];
+    saveLocal();renderPick();
+  });
   $('scrim').addEventListener('click',closeSheet);
   // iOS Home Screen apps sometimes resume with a stale, shorter viewport; nudge a re-layout
   (function(){var tmr;function fix(){clearTimeout(tmr);var d=document.body;d.style.bottom='1px';tmr=setTimeout(function(){d.style.bottom='0';window.scrollTo(0,0)},60)}
     window.addEventListener('pageshow',fix);window.addEventListener('resize',fix);window.addEventListener('orientationchange',fix);
     document.addEventListener('visibilitychange',function(){if(!document.hidden)fix()})})();
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(sheetIdx!==null||rankOpen))closeSheet()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(sheetIdx!==null||rankOpen||pickOpen))closeSheet()});
   $('shDone').addEventListener('click',function(){var i=sheetIdx;if(i===null)return;setDay(i,!done.has(keyOf(i)),true)});
   $('shLog').addEventListener('click',function(e){
     var b=e.target.closest('button[data-n]');if(!b||sheetIdx===null)return;
@@ -1080,6 +1115,28 @@ html[data-theme="light"] .tabs button[aria-selected="true"]{color:var(--purple)}
 .snack{bottom:calc(96px + env(safe-area-inset-bottom))}
 #pg3{padding-bottom:0}
 #pg3 main{padding-bottom:190px}
+</style>
+<style>
+/* daily challenge picker */
+.pick{width:100%;display:flex;align-items:center;gap:14px;background:var(--surface);border-radius:20px;padding:14px 16px;box-shadow:var(--e1);text-align:left;color:var(--text)}
+.pick:active{transform:scale(.985)}
+.pk-ic{width:44px;height:44px;border-radius:14px;background:rgba(var(--accent-rgb),.16);color:var(--purple);display:grid;place-items:center;flex:none}
+.pk-ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pk-tx{flex:1;min-width:0}
+.pk-tx b{display:block;font-weight:500;font-size:16px}
+.pk-tx span{display:block;font-size:13px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick.has .pk-tx span{color:var(--purple)}
+.pk-go{color:var(--muted);flex:none}
+.pk-go svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.pk-list{display:flex;flex-direction:column;gap:8px}
+.pk-row{display:flex;align-items:center;gap:14px;width:100%;background:var(--surface-2);border:2px solid transparent;border-radius:18px;padding:10px 14px 10px 10px;text-align:left;color:var(--text);transition:border-color .2s,background .2s}
+.pk-row b{flex:1;font-weight:500;font-size:16px}
+.pk-box{width:28px;height:28px;border-radius:9px;border:2px solid var(--muted);display:grid;place-items:center;flex:none;transition:background .2s,border-color .2s}
+.pk-box svg{width:18px;height:18px;fill:none;stroke:var(--on-purple);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .15s}
+.pk-row[aria-checked="true"]{border-color:var(--purple);background:rgba(var(--accent-rgb),.12)}
+.pk-row[aria-checked="true"] .pk-box{background:var(--purple);border-color:var(--purple)}
+.pk-row[aria-checked="true"] .pk-box svg{opacity:1}
+.pk-done{width:100%;margin-top:16px}
 </style>
 </body>
 </html>
