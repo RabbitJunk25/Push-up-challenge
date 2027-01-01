@@ -1,6 +1,6 @@
 # Challenge 27
 
-A minimal black-and-purple daily exercise tracker: a warm-up from 16 December 2026, then the full 2027 challenge.
+A minimal black-and-purple daily exercise tracker for every day of 2027.
 
 - One-tap check-in, year calendar, streaks and totals
 - Day journal for other exercises

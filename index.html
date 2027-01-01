@@ -477,8 +477,8 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
 <script src="config.js"></script>
 <script>
 (function(){
-  /* Index 0 is 16 Dec 2026. Indexes 0-15 are the warm-up, 16-380 are the 365 challenge days of 2027. */
-  var DAY=864e5, START=Date.UTC(2026,11,16), WARM=16, CHAL=365, N=WARM+CHAL, PER=20, CIRC=552.92;
+  /* Index 0 is 1 Jan 2027: the 365 challenge days of 2027. */
+  var DAY=864e5, START=Date.UTC(2027,0,1), WARM=0, CHAL=365, N=WARM+CHAL, PER=20, CIRC=552.92;
   var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
   var PICKS=[['treadmill','Treadmill'],['dumbbells','Dumbbells'],['pushups','Push ups'],['situps','Sit ups'],['squats','Squats'],['aerobics','Aerobics']];
   var done=new Set(), logs={}, picks={}, pickOpen=false, cells={}, cells2={}, monthEls=[], curKey=null, curCnt=null, curRange=null;
@@ -514,7 +514,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
 
   /* ---------- persistence ---------- */
   var LS='pushups-2027';
-  var KEYRE=/^\d{4}-\d\d-\d\d$/;
+  var KEYRE=/^2027-\d\d-\d\d$/;
   function loadLocal(){
     try{
       var a=JSON.parse(localStorage.getItem(LS)||'[]');
@@ -534,7 +534,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
   /* ---------- build calendar once: Dec 2026 (from the 16th) then Jan-Dec 2027 ---------- */
   function build(){
     var host=$('months');
-    for(var mi=0;mi<13;mi++){
+    for(var mi=1;mi<13;mi++){
       var y=mi===0?2026:2027, m=mi===0?11:mi-1, d0=mi===0?16:1;
       var dim=new Date(Date.UTC(y,m+1,0)).getUTCDate();
       var firstIdx=Math.round((Date.UTC(y,m,d0)-START)/DAY);
@@ -641,7 +641,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     scheduleBoard();
     if(sheetIdx!==null)renderSheet();
     // hero
-    var mark=$('mark'), und=$('undo'), ph=$('phase'), inWarm=t<WARM;
+    var mark=$('mark'), und=$('undo'), ph=$('phase'), inWarm=false;
     und.hidden=true;mark.classList.remove('done');mark.disabled=false;
     var ringVal=inWarm?wd:cd, ringMax=inWarm?WARM:CHAL;
     $('count').textContent=ringVal;
@@ -653,11 +653,11 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     ph.hidden=false;ph.classList.toggle('w',inWarm);
     if(t<0){
       var n=-t;
-      ph.textContent='WARM-UP';
-      $('todayTitle').textContent='Warm-up starts 16 December';
+      ph.textContent='SOON';
+      $('todayTitle').textContent='Starts 1 January';
       $('todaySub').textContent=plural(n,'day')+' to go.';
       mark.innerHTML=PLUS+'<span>Starts in '+plural(n,'day')+'</span>';mark.disabled=true;
-      $('sub').textContent='Daily exercise · warm-up starts in '+plural(n,'day');
+      $('sub').textContent='Daily exercise · starts in '+plural(n,'day');
     }else if(t>=N){
       ph.textContent='COMPLETE';ph.classList.remove('w');
       $('todayTitle').textContent=cd===CHAL?'Perfect year':'Challenge complete';
@@ -1085,7 +1085,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
   })();
 
   /* ---------- start ---------- */
-  build();loadLocal();render();nativeSync();
+  build();loadLocal();try{localStorage.setItem(LS,JSON.stringify({done:Array.from(done),logs:logs,picks:picks}))}catch(e){}render();nativeSync();
   var lastT=todayIdx();
   function tick(){var t=todayIdx();if(t!==lastT){lastT=t;render()}}
   setInterval(tick,60000);
