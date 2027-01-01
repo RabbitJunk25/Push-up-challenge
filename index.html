@@ -261,6 +261,7 @@ html[data-theme="light"] .r3{--f:var(--warm-bg);--s:var(--purple-deep);--tx:var(
 .stat b{display:block;font-size:26px;font-weight:700;color:var(--purple);font-variant-numeric:tabular-nums;line-height:1.1}
 .stat span{display:block;font-size:12px;color:var(--muted);margin-top:4px;letter-spacing:.3px}
 </style>
+<button class="pick ripple" id="pickCard" type="button"><span class="pk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8v8M17 8v8M4 10v4M20 10v4M7 12h10"/></svg></span><span class="pk-tx"><b>Select daily challenge</b><span id="pickSub">Choose today's exercises</span></span><span class="pk-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>
 <section class="hero" aria-label="Today">
   <div class="ring">
     <svg viewBox="0 0 200 200" aria-hidden="true">
@@ -273,7 +274,6 @@ html[data-theme="light"] .r3{--f:var(--warm-bg);--s:var(--purple-deep);--tx:var(
   <button class="fab ripple" id="mark" type="button"></button>
   <button class="text-btn ripple" id="undo" type="button" hidden>Undo today</button>
 </section>
-<button class="pick ripple" id="pickCard" type="button"><span class="pk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8v8M17 8v8M4 10v4M20 10v4M7 12h10"/></svg></span><span class="pk-tx"><b>Select daily challenge</b><span id="pickSub">Choose today's exercises</span></span><span class="pk-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>
 <section class="stats" aria-label="Stats">
   <div class="stat"><b id="sStreak">0</b><span>Current streak</span></div>
   <div class="stat"><b id="sBest">0</b><span>Best streak</span></div>
