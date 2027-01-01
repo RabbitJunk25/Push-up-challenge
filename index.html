@@ -234,7 +234,7 @@ html[data-theme="light"] .r3{--f:var(--warm-bg);--s:var(--purple-deep);--tx:var(
 </section>
 </div>
 </div>
-<nav class="tabs" role="tablist" aria-label="Pages"><button type="button" role="tab" id="tab0" aria-selected="true" aria-label="Today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8v8M17 8v8M4 10v4M20 10v4M7 12h10"/></svg></button><button type="button" role="tab" id="tab2" aria-selected="false" aria-label="Overview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></button><button type="button" role="tab" id="tab1" aria-selected="false" aria-label="Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button><button type="button" role="tab" id="tab3" aria-selected="false" aria-label="Journal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h10.5A2.5 2.5 0 0 1 19 6v14.5H8.5A2.5 2.5 0 0 1 6 18V3.5Z"/><path d="M6 18a2.5 2.5 0 0 1 2.5-2.5H19M10 8h5"/></svg></button></nav>
+<nav class="tabs" role="tablist" aria-label="Pages"><div class="cut"><div class="blur"></div><div class="tint"></div></div><div class="drop" id="tabdrop"><div class="lens"></div></div><button type="button" role="tab" id="tab0" aria-selected="true" aria-label="Today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8v8M17 8v8M4 10v4M20 10v4M7 12h10"/></svg><span>Today</span></button><button type="button" role="tab" id="tab2" aria-selected="false" aria-label="Overview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>Overview</span></button><button type="button" role="tab" id="tab1" aria-selected="false" aria-label="Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></button><button type="button" role="tab" id="tab3" aria-selected="false" aria-label="Journal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h10.5A2.5 2.5 0 0 1 19 6v14.5H8.5A2.5 2.5 0 0 1 6 18V3.5Z"/><path d="M6 18a2.5 2.5 0 0 1 2.5-2.5H19M10 8h5"/></svg><span>Journal</span></button></nav>
 <div class="pager" id="pager"><div class="page" id="pg0"><main>
 <style>
 .hero{background:var(--surface);border-radius:28px;padding:24px 20px 20px;box-shadow:var(--e1);display:flex;flex-direction:column;align-items:center;gap:20px}
@@ -986,11 +986,15 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
 
   /* ---------- swipe pages ---------- */
   (function(){
-    var pg=$('pager'),tabs=[$('tab0'),$('tab2'),$('tab1'),$('tab3')],cur=0;
-    function sync(){var w=pg.clientWidth||1,i=Math.round(pg.scrollLeft/w);if(i!==cur||!tabs[i].getAttribute('aria-selected')||tabs[i].getAttribute('aria-selected')==='false'){cur=i;tabs.forEach(function(t,n){t.setAttribute('aria-selected',n===i?'true':'false')})}}
+    var pg=$('pager'),tabs=[$('tab0'),$('tab2'),$('tab1'),$('tab3')],cur=0,lens=$('tabdrop'),lock=0,SPRING='transform 420ms cubic-bezier(.3,1.35,.5,1)';
+    function aim(x,anim){if(!lens)return;lens.style.transition=anim?SPRING:'none';lens.style.transform='translateX('+x*100+'%)'}
+    function mark(i){cur=i;tabs.forEach(function(t,n){t.setAttribute('aria-selected',n===i?'true':'false')})}
+    function sync(){var w=pg.clientWidth||1,x=Math.max(0,Math.min(3,pg.scrollLeft/w)),i=Math.round(x);if(!lock)aim(x,false);if(i!==cur||tabs[i].getAttribute('aria-selected')!=='true')mark(i)}
     pg.addEventListener('scroll',sync,{passive:true});
-    tabs.forEach(function(t,n){t.addEventListener('click',function(){if(pg.scrollTo)pg.scrollTo({left:n*pg.clientWidth,behavior:'smooth'});else pg.scrollLeft=n*pg.clientWidth})});
-    window.addEventListener('resize',function(){pg.scrollLeft=cur*pg.clientWidth});
+    var settle;pg.addEventListener('scroll',function(){clearTimeout(settle);settle=setTimeout(function(){if(!lock)aim(Math.round(pg.scrollLeft/(pg.clientWidth||1)),true)},120)},{passive:true});
+    tabs.forEach(function(t,n){t.addEventListener('click',function(){lock=1;mark(n);aim(n,true);setTimeout(function(){lock=0},650);if(pg.scrollTo)pg.scrollTo({left:n*pg.clientWidth,behavior:'smooth'});else pg.scrollLeft=n*pg.clientWidth})});
+    window.addEventListener('resize',function(){pg.scrollLeft=cur*pg.clientWidth;aim(cur,false)});
+    aim(0,false);
   })();
 
   /* ---------- settings page ---------- */
@@ -1050,14 +1054,26 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
 </script>
 
 <style>
-/* floating bottom dock */
-.tabs{position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;width:calc(100% - 32px);max-width:420px;height:68px;padding:8px;gap:6px;align-items:center;border:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:28px;background:var(--surface);box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 1px rgba(var(--accent-rgb),.06)}
-html[data-theme="light"] .tabs{box-shadow:0 8px 24px rgba(60,30,120,.18)}
-.tabs button{flex:1;height:52px;padding:0;display:grid;place-items:center;border-radius:18px;border:2px solid transparent;color:var(--muted);transition:background .2s,border-color .2s,color .2s,transform .15s;-webkit-tap-highlight-color:transparent}
-.tabs button:active{transform:scale(.94)}
-.tabs button svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.tabs button[aria-selected="true"]{color:var(--purple);background:rgba(var(--accent-rgb),.16);border-color:var(--purple)}
+/* floating bottom dock: glass pill with a sliding highlight */
+.tabs{position:absolute;left:50%;bottom:max(14px,calc(env(safe-area-inset-bottom) - 8px));transform:translateX(-50%);z-index:8;display:flex;width:calc(100% - 32px);max-width:440px;height:64px;padding:5px 0;gap:0;align-items:stretch;border:0;border-radius:32px;background:none;box-shadow:0 10px 30px rgba(0,0,0,.42),0 2px 8px rgba(0,0,0,.3)}
+html[data-theme="light"] .tabs{box-shadow:0 10px 30px rgba(60,30,120,.2),0 2px 8px rgba(60,30,120,.12)}
+.tabs .cut{position:absolute;inset:0;border-radius:32px;overflow:hidden;pointer-events:none}
+.tabs .blur{position:absolute;inset:-48px;-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%)}
+.tabs .tint{position:absolute;inset:0;border-radius:32px;background:rgba(28,28,30,.62);background-image:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.03) 38%,rgba(255,255,255,.02) 70%,rgba(255,255,255,.08) 100%);box-shadow:inset 0 1px .5px rgba(255,255,255,.5),inset 0 -1px .5px rgba(255,255,255,.18),inset 1px 0 .5px rgba(255,255,255,.14),inset -1px 0 .5px rgba(255,255,255,.14),inset 0 0 14px rgba(255,255,255,.05)}
+@media (prefers-reduced-transparency:reduce){.tabs .blur{display:none}.tabs .tint{background:#1c1c1e}}
+.tabs .drop{position:absolute;top:5px;bottom:5px;left:0;width:25%;padding:0 5px;pointer-events:none;will-change:transform;transition:transform 420ms cubic-bezier(.3,1.35,.5,1)}
+.tabs .lens{height:100%;border-radius:32px;background:rgba(58,58,60,.6);background-image:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));box-shadow:inset 0 1px .5px rgba(255,255,255,.42),inset 0 -1px .5px rgba(255,255,255,.14),0 2px 10px rgba(0,0,0,.18)}
+.tabs button{position:relative;flex:1;height:auto;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:0;background:none;color:#fff;font-size:11px;font-weight:600;letter-spacing:0;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;transition:transform .18s ease-out,color .2s;-webkit-tap-highlight-color:transparent}
+.tabs button:active{transform:scale(.92)}
+.tabs button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tabs button span{line-height:1;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--purple);background:none;border:0}
 .tabs button::after{display:none}
+html[data-theme="light"] .tabs .tint{background-color:rgba(255,255,255,.66);background-image:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.2));box-shadow:inset 0 1px .5px #fff,inset 0 -1px .5px rgba(120,90,200,.18),inset 0 0 0 1px rgba(120,90,200,.12)}
+html[data-theme="light"] .tabs .lens{background:rgba(var(--accent-rgb),.14);background-image:none;box-shadow:inset 0 1px .5px rgba(255,255,255,.8),0 2px 10px rgba(var(--accent-rgb),.15)}
+html[data-theme="light"] .tabs button{color:#3a3349}
+html[data-theme="light"] .tabs button[aria-selected="true"]{color:var(--purple)}
+@media (prefers-reduced-motion:reduce){.tabs .drop,.tabs button{transition:none}}
 .page{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 .addfab{bottom:calc(96px + env(safe-area-inset-bottom))}
 .snack{bottom:calc(96px + env(safe-area-inset-bottom))}
