@@ -896,7 +896,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
   /* ---------- friends dashboard (Firebase, optional) ---------- */
   var CFG=window.PUSHUP_FIREBASE||(typeof firebaseConfig!=='undefined'?firebaseConfig:null), SK='pushups-sync', G={name:'',code:''}, uid=null, peers={}, fbReady=null, ref=null, joined=false;
   var boardTimer=null, pushTimer=null, lastPushed='';
-  var BITS=new RegExp('^[01]{'+N+'}$'), CODE=/^[a-z0-9]{6,20}$/;
+  var BITS=new RegExp('^[01]{'+N+'}$|^[01]{'+(N+16)+'}$'), CODE=/^[a-z0-9]{6,20}$/;
   try{var sv=JSON.parse(localStorage.getItem(SK)||'null');if(sv&&CODE.test(sv.code||''))G={name:String(sv.name||'').slice(0,24),code:sv.code}}catch(e){}
   function saveG(){try{localStorage.setItem(SK,JSON.stringify(G))}catch(e){}}
   function myBits(){var a=[];for(var i=0;i<N;i++)a.push(done.has(keyOf(i))?'1':'0');return a.join('')}
@@ -950,7 +950,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     clearTimeout(pushTimer);
     pushTimer=setTimeout(function(){
       var b=myBits();if(b===lastPushed)return;lastPushed=b;
-      firebase.database().ref(pathOf()+'/'+uid).set({name:G.name,days:b,upd:Date.now()}).catch(function(e){lastPushed='';note(e&&e.code==='PERMISSION_DENIED'?'Could not sync. This group may already have 2 people, or the Firebase rules are not published.':'Could not sync: '+errText(e))});
+      firebase.database().ref(pathOf()+'/'+uid).set({name:G.name,days:b,upd:Date.now()}).catch(function(e){lastPushed='';note(e&&e.code==='PERMISSION_DENIED'?'Could not sync. This group may already have 4 people, or the Firebase rules are not published.':'Could not sync: '+errText(e))});
     },800);
   }
   function note(t){$('boardNote').textContent=t}
@@ -962,7 +962,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
       joined=true;lastPushed='';
       ref.on('value',function(snap){
         var v=snap.val()||{},np={};
-        Object.keys(v).forEach(function(id){var q=v[id];if(q&&typeof q.days==='string'&&BITS.test(q.days))np[id]={days:q.days,name:String(q.name||'Friend').slice(0,24)}});
+        Object.keys(v).forEach(function(id){var q=v[id];if(q&&typeof q.days==='string'&&BITS.test(q.days))np[id]={days:q.days.length>N?q.days.slice(q.days.length-N):q.days,name:String(q.name||'Friend').slice(0,24)}});
         peers=np;scheduleBoard();
       },function(e){note('No access to this group: '+errText(e))});
       pushProgress();scheduleBoard();
@@ -995,11 +995,11 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
       if((peers[id].name||'').trim().toLowerCase()===G.name.trim().toLowerCase())return; /* same name = your other device or an old install */
       var b=peers[id].days;rows.push({id:id,me:false,name:peers[id].name,has:function(i){return b.charAt(i)==='1'}});
     });
-    var full=rows.length>=2;
-    $('inviteBtn').hidden=full;$('leaveBtn').hidden=false;$('vs').hidden=full;$('boardNote').hidden=full;
+    var full=rows.length>=4,pair=rows.length>=2;
+    $('inviteBtn').hidden=full;$('leaveBtn').hidden=false;$('vs').hidden=pair;$('boardNote').hidden=pair;
     rows.forEach(function(r){r.a=analyze(r.has)});
     rows.sort(function(x,y){return y.a.all-x.a.all||y.a.cur-x.a.cur||(x.me?-1:1)});
-    ovRender(rows,rows.length<2?'Waiting for your friend to join.':'');
+    ovRender(rows,rows.length<2?'Waiting for friends to join.':'');
     rows.forEach(function(r){
       var card=document.createElement('article');card.className='person'+(r.me?' me':'');
       var top=document.createElement('div');top.className='ptop';
@@ -1024,7 +1024,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
       vs.textContent=d>0?'You are '+plural(d,'day')+' ahead of '+other.name+'.':d<0?other.name+' is '+plural(-d,'day')+' ahead of you.':'You and '+other.name+' are level.';
     }else if(rows.length>2){
       vs.textContent=rows[0].me?'You lead the group.':rows[0].name+' leads the group.';
-    }else vs.textContent='Group code: '+G.code+'. Tap Invite to share it with your friend.';
+    }else vs.textContent='Group code: '+G.code+'. Tap Invite to share it with your friends.';
     if(!$('boardNote').textContent)note('Friends see your name, days done, streaks and rank. Journal entries stay private.');
   }
   $('joinForm').addEventListener('submit',function(e){e.preventDefault();join($('jName').value,$('jCode').value)});
