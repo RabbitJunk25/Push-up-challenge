@@ -957,6 +957,10 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
   function errText(e){return (e&&(e.code||e.message))||String(e)}
   function startSync(){
     return fbInit().then(function(){
+      return firebase.database().ref(pathOf()).once('value');
+    }).then(function(snap){
+      var v=snap.val()||{};
+      if(!v[uid]&&Object.keys(v).length>=4){var e=new Error('full');e.code='group-full';throw e}
       if(ref)ref.off();
       ref=firebase.database().ref(pathOf());
       joined=true;lastPushed='';
@@ -976,7 +980,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 0 0}
     if(!name)return;
     if(!CODE.test(code)){note('Group codes are 6 to 20 letters or numbers.');return}
     G={name:name,code:code};saveG();note('Connecting...');
-    startSync().then(function(){note('')}).catch(function(e){joined=false;note('Could not connect: '+errText(e));scheduleBoard()});
+    startSync().then(function(){note('')}).catch(function(e){joined=false;if(e&&e.code==='group-full'){G={name:'',code:''};saveG();note('That group is full. A group can have up to 4 people.')}else note('Could not connect: '+errText(e));scheduleBoard()});
     scheduleBoard();
   }
   async function renderBoard(){
